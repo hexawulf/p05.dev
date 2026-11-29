@@ -2,6 +2,13 @@
 
 All notable changes to `p05.dev` (formerly `probplots-web`, [github.com/hexawulf/p05.dev](https://github.com/hexawulf/p05.dev)) are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **CI** (`.github/workflows/ci.yml`): `ruff check`, the pytest suite against the real `stats_helper` package (pinned `hexawulf/probplots` commit, as on production) on Python 3.14, and `pip-audit --strict` on `requirements.txt`. Actions are SHA-pinned with `persist-credentials: false` and read-only permissions.
+- **Dependabot** for pip and GitHub Actions (weekly, minor/patch grouped).
+- **`SECURITY.md`**: supported versions, private reporting and a summary of the security controls.
+
 ## [1.0.0] - 2026-11-25
 
 ### Added
