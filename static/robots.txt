@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://p05.dev/sitemap.xml
