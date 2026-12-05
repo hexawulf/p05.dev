@@ -227,6 +227,14 @@ class ChiSqTestRequest(StrictRequestModel):
     col_labels: list[str] | None = None
     yates: bool = False
 
+    @model_validator(mode="after")
+    def _check_table_cols(self) -> "ChiSqTestRequest":
+        if self.table is not None:
+            for row in self.table:
+                if len(row) > 20:
+                    raise ValueError("Contingency table supports at most 20 columns")
+        return self
+
     model_config = ConfigDict(
         extra="forbid",
         json_schema_extra={
@@ -255,6 +263,16 @@ class AnovaTestRequest(StrictRequestModel):
     alpha: FiniteFloat = Field(default=0.05, gt=0.0, lt=0.5)
     groups_raw: list[dict[str, str]] | None = Field(default=None, min_length=2, max_length=12)
     groups_summary: list[AnovaGroupSummary] | None = Field(default=None, min_length=2, max_length=12)
+
+    @model_validator(mode="after")
+    def _check_raw_bounds(self) -> "AnovaTestRequest":
+        if self.groups_raw is not None:
+            for idx, grp in enumerate(self.groups_raw):
+                if len(grp.get("label", "")) > 60:
+                    raise ValueError(f"groups_raw[{idx}].label exceeds 60 characters")
+                if len(grp.get("values", "")) > 200_000:
+                    raise ValueError(f"groups_raw[{idx}].values exceeds 200,000 characters")
+        return self
 
     model_config = ConfigDict(
         extra="forbid",
@@ -362,3 +380,53 @@ class PngExportRequest(StrictRequestModel):
     xlabel: str = Field(default="x", max_length=80)
     ylabel: str = Field(default="f(x)", max_length=80)
     payload: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _check_payload_bounds(self) -> "PngExportRequest":
+        p = self.payload
+        if not isinstance(p, dict):
+            raise ValueError("payload must be an object")
+
+        def _chk_seq(seq: Any, name: str, limit: int) -> None:
+            if not isinstance(seq, list):
+                raise ValueError(f"{name} must be a list")
+            if len(seq) > limit:
+                raise ValueError(f"{name} exceeds max length {limit}")
+
+        if "curves" in p:
+            _chk_seq(p["curves"], "curves", 10)
+            for idx, c in enumerate(p["curves"]):
+                if not isinstance(c, dict):
+                    raise ValueError(f"curves[{idx}] must be an object")
+                if "x" in c:
+                    _chk_seq(c["x"], f"curves[{idx}].x", 2000)
+                if "y" in c:
+                    _chk_seq(c["y"], f"curves[{idx}].y", 2000)
+        if "shade" in p:
+            _chk_seq(p["shade"], "shade", 10)
+            for idx, poly in enumerate(p["shade"]):
+                if not isinstance(poly, dict):
+                    raise ValueError(f"shade[{idx}] must be an object")
+                if "x" in poly:
+                    _chk_seq(poly["x"], f"shade[{idx}].x", 2000)
+                if "y" in poly:
+                    _chk_seq(poly["y"], f"shade[{idx}].y", 2000)
+        if "markers" in p:
+            _chk_seq(p["markers"], "markers", 20)
+        if "edges" in p:
+            _chk_seq(p["edges"], "edges", 500)
+        if "densities" in p:
+            _chk_seq(p["densities"], "densities", 500)
+        if "x" in p:
+            _chk_seq(p["x"], "x", 2000)
+        if "y" in p:
+            _chk_seq(p["y"], "y", 2000)
+        if "matrix" in p:
+            _chk_seq(p["matrix"], "matrix", 20)
+            for r_idx, row in enumerate(p["matrix"]):
+                _chk_seq(row, f"matrix[{r_idx}]", 20)
+        if "x_values" in p:
+            _chk_seq(p["x_values"], "x_values", 20)
+        if "y_values" in p:
+            _chk_seq(p["y_values"], "y_values", 20)
+        return self

@@ -6,7 +6,7 @@
 # Same-origin (https://probplots.piapps.dev) needs no CORS; this is a safety net.
 map $http_origin $cors_allow_probplots {
   default "";
-  "~^https://probplots\.piapps\.dev$"  $http_origin;
+  "~^https://(p05\.dev|probplots\.piapps\.dev)$"  $http_origin;
 }
 
 # --- HTTP → HTTPS
@@ -38,11 +38,10 @@ server {
   # FastAPI listens on 127.0.0.1:5009 and serves both /api/* and the SPA index at /
   location /api/ {
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
-    # CORS (only matters if cross-origin ever used)
+    # CORS (only matters if cross-origin ever used; app is stateless with no cookies)
     add_header Access-Control-Allow-Origin $cors_allow_probplots always;
-    add_header Access-Control-Allow-Credentials "true" always;
-    add_header Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With, X-CSRF-Token" always;
-    add_header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" always;
+    add_header Access-Control-Allow-Headers "Content-Type" always;
+    add_header Access-Control-Allow-Methods "GET, POST, OPTIONS" always;
     add_header Vary "Origin" always;
 
     # Preflight
