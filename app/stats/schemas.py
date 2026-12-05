@@ -227,6 +227,14 @@ class ChiSqTestRequest(StrictRequestModel):
     col_labels: list[str] | None = None
     yates: bool = False
 
+    @model_validator(mode="after")
+    def _check_table_cols(self) -> "ChiSqTestRequest":
+        if self.table is not None:
+            for row in self.table:
+                if len(row) > 20:
+                    raise ValueError("Contingency table supports at most 20 columns")
+        return self
+
     model_config = ConfigDict(
         extra="forbid",
         json_schema_extra={
@@ -255,6 +263,16 @@ class AnovaTestRequest(StrictRequestModel):
     alpha: FiniteFloat = Field(default=0.05, gt=0.0, lt=0.5)
     groups_raw: list[dict[str, str]] | None = Field(default=None, min_length=2, max_length=12)
     groups_summary: list[AnovaGroupSummary] | None = Field(default=None, min_length=2, max_length=12)
+
+    @model_validator(mode="after")
+    def _check_raw_bounds(self) -> "AnovaTestRequest":
+        if self.groups_raw is not None:
+            for idx, grp in enumerate(self.groups_raw):
+                if len(grp.get("label", "")) > 60:
+                    raise ValueError(f"groups_raw[{idx}].label exceeds 60 characters")
+                if len(grp.get("values", "")) > 200_000:
+                    raise ValueError(f"groups_raw[{idx}].values exceeds 200,000 characters")
+        return self
 
     model_config = ConfigDict(
         extra="forbid",
