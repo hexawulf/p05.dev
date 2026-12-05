@@ -1,8 +1,6 @@
 """FastAPI application for p05.dev (probplots-web v2 + backwards-compatible v1 routes)."""
 
 import math
-import os
-import sys
 from pathlib import Path
 from typing import Literal
 
@@ -53,6 +51,7 @@ from .plotting import (
     plot_uniform_cdf,
     plot_uniform_pdf,
 )
+from .stats.joint import compute_joint_stats
 
 APP_VERSION = "1.0.0"
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -69,44 +68,6 @@ OPENAPI_TAGS = [
     {"name": "v1 Legacy", "description": "100% backwards-compatible probplots v1 /api/* & /plot/* routes."},
     {"name": "System", "description": "Health, metadata, UI shell & high-res PNG export."},
 ]
-
-# ===== Local helper import with configurable path + sandbox stub =====
-_helper_candidates = [
-    os.environ.get("PROBPLOTS_HELPER_DIR"),
-    str(REPO_ROOT.parent / "probplots"),
-    "/home/zk/projects/probplots",
-]
-for _cand in _helper_candidates:
-    if _cand and Path(_cand).is_dir() and _cand not in sys.path:
-        sys.path.insert(0, _cand)
-
-_stats_helper_error: Exception | None = None
-try:
-    from stats_helper import compute_joint_stats  # type: ignore[import-not-found]
-except ImportError as _exc:
-    _stats_helper_error = _exc
-
-    def compute_joint_stats(joint: dict[tuple[float, float], float]) -> dict:
-        if os.environ.get("PROBPLOTS_STUB") == "1":
-            xs = sorted({x for (x, _) in joint})
-            ys = sorted({y for (_, y) in joint})
-            return {
-                "support_X": xs,
-                "support_Y": ys,
-                "joint": [{"x": x, "y": y, "p": p} for (x, y), p in sorted(joint.items())],
-                "marginal_X": {},
-                "marginal_Y": {},
-                "independent": False,
-                "E": {"EX": 0.0, "EY": 0.0},
-                "Var": {"VarX": 0.0, "VarY": 0.0},
-                "Cov": 0.0,
-                "Corr": None,
-                "stub": True,
-            }
-        raise RuntimeError(
-            "stats_helper package not available; install probplots or set PROBPLOTS_STUB=1"
-        ) from _stats_helper_error
-
 
 app = FastAPI(
     title="p05.dev — Interactive Probability & Statistics Workbench",

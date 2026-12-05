@@ -10,11 +10,14 @@ from .inference import (
     run_power_analysis,
     run_proportions_test,
 )
+from .joint import JointDist, compute_joint_stats
 from .simulators import analyze_joint_matrix, simulate_clt
 
 __all__ = [
+    "JointDist",
     "analyze_empirical_data",
     "analyze_joint_matrix",
+    "compute_joint_stats",
     "evaluate_distribution",
     "get_catalog",
     "render_export_png",
