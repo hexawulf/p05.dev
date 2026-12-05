@@ -264,6 +264,11 @@ export function selectDistribution(distId, customParams = null) {
   evaluateNow();
 }
 
+function fmtBoundInput(val) {
+  if (val === null || val === undefined || !Number.isFinite(Number(val))) return "";
+  return String(Number(Number(val).toPrecision(6)));
+}
+
 export function applyPreset(preset) {
   appState.explorer.dist = preset.dist;
   appState.explorer.params = { ...preset.params };
@@ -272,8 +277,8 @@ export function applyPreset(preset) {
   appState.explorer.b = preset.b;
   appState.explorer.overlays = structuredClone(preset.overlays || []);
   qs("exp-dist-select").value = preset.dist;
-  if (preset.a !== null) qs("exp-bound-a").value = String(preset.a);
-  if (preset.b !== null) qs("exp-bound-b").value = String(preset.b);
+  if (preset.a !== null) qs("exp-bound-a").value = fmtBoundInput(preset.a);
+  if (preset.b !== null) qs("exp-bound-b").value = fmtBoundInput(preset.b);
   qs("exp-region-group")
     .querySelectorAll(".seg-btn")
     .forEach((btn) => btn.classList.toggle("is-active", btn.dataset.region === preset.region));
@@ -286,8 +291,8 @@ export function applyPreset(preset) {
 export function resetExplorer() {
   appState.explorer = structuredClone(DEFAULT_EXPLORER);
   qs("exp-dist-select").value = DEFAULT_EXPLORER.dist;
-  qs("exp-bound-a").value = String(DEFAULT_EXPLORER.a);
-  qs("exp-bound-b").value = String(DEFAULT_EXPLORER.b);
+  qs("exp-bound-a").value = fmtBoundInput(DEFAULT_EXPLORER.a);
+  qs("exp-bound-b").value = fmtBoundInput(DEFAULT_EXPLORER.b);
   qs("exp-region-group")
     .querySelectorAll(".seg-btn")
     .forEach((btn) => btn.classList.toggle("is-active", btn.dataset.region === DEFAULT_EXPLORER.region));
@@ -366,8 +371,8 @@ export function initExplorer(catalog) {
     });
 
   // Direct bound inputs
-  qs("exp-bound-a").value = appState.explorer.a ?? "";
-  qs("exp-bound-b").value = appState.explorer.b ?? "";
+  qs("exp-bound-a").value = fmtBoundInput(appState.explorer.a);
+  qs("exp-bound-b").value = fmtBoundInput(appState.explorer.b);
   qs("exp-bound-a").addEventListener("input", () => {
     const v = Number(qs("exp-bound-a").value);
     if (Number.isFinite(v)) {
