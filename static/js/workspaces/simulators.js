@@ -10,12 +10,9 @@ let _lastExport = null;
 let _cltTimer = null;
 
 let _jointState = {
-  xValues: [0, 1],
-  yValues: [0, 1],
-  matrix: [
-    [0.1, 0.2],
-    [0.3, 0.4],
-  ],
+  xValues: [...appState.joint.xValues],
+  yValues: [...appState.joint.yValues],
+  matrix: appState.joint.matrix.map((r) => [...r]),
 };
 
 function qs(id) {
@@ -94,6 +91,8 @@ async function runClt() {
     bins: Number(qs("sim-clt-bins").value),
     seed: seedRaw === "" ? null : Number(seedRaw),
   };
+  appState.clt = { ...body };
+  syncUrlState();
   try {
     const data = await apiRequest("/api/v2/sim/clt", { method: "POST", body, channel: "sim" });
     _lastData = data;
@@ -142,6 +141,12 @@ async function runJoint(autoNormalize = false) {
     matrix: _jointState.matrix,
     auto_normalize: autoNormalize,
   };
+  appState.joint = {
+    xValues: [..._jointState.xValues],
+    yValues: [..._jointState.yValues],
+    matrix: _jointState.matrix.map((r) => [...r]),
+  };
+  syncUrlState();
   try {
     const data = await apiRequest("/api/v2/sim/joint", { method: "POST", body, channel: "sim" });
     if (autoNormalize) {
@@ -218,6 +223,20 @@ export function refreshSimTheme() {
 }
 
 export function initSimulators() {
+  // Hydrate CLT and Joint controls from URL-restored appState
+  qs("sim-clt-pop").value = appState.clt.population;
+  qs("sim-clt-n").value = String(appState.clt.n);
+  qs("sim-clt-n-range").value = String(appState.clt.n);
+  qs("sim-clt-trials").value = String(appState.clt.trials);
+  qs("sim-clt-trials-range").value = String(appState.clt.trials);
+  qs("sim-clt-bins").value = String(appState.clt.bins);
+  qs("sim-clt-seed").value = appState.clt.seed === null ? "" : String(appState.clt.seed);
+  _jointState = {
+    xValues: [...appState.joint.xValues],
+    yValues: [...appState.joint.yValues],
+    matrix: appState.joint.matrix.map((r) => [...r]),
+  };
+
   qs("sim-subtabs")
     .querySelectorAll(".seg-btn")
     .forEach((btn) => btn.addEventListener("click", () => switchSimSub(btn.dataset.sim)));
