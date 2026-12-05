@@ -1,6 +1,6 @@
 /* Workspace 3: Empirical Data, Histogram + KDE, MLE Auto-Fit & Q-Q Diagnostics */
 
-import { apiRequest, downloadBackendPng, downloadJson } from "../api.js";
+import { apiRequest, downloadBackendPng, downloadCsv, downloadJson } from "../api.js";
 import { downloadSvgElement, renderHistogramChart, renderQQChart } from "../chart.js";
 import { SAMPLE_DATASETS } from "../presets.js";
 import { appState, escHtml, fmtNum } from "../state.js";
@@ -158,6 +158,14 @@ export function initFitting() {
 
   qs("fit-export-svg").addEventListener("click", () => downloadSvgElement(qs("fit-hist-svg"), "p05-fit-histogram.svg"));
   qs("fit-export-png").addEventListener("click", () => downloadBackendPng(_lastHistExport, "p05-fit-histogram.png"));
+  qs("fit-export-csv").addEventListener("click", () => {
+    if (!_lastData) return;
+    const rows = [["rank", "model", "params", "loglik", "aic", "bic", "ks_stat", "ks_pvalue"]];
+    for (const f of _lastData.fits || []) {
+      rows.push([f.rank, f.name, f.param_summary, f.loglik, f.aic, f.bic, f.ks_stat, f.ks_pvalue]);
+    }
+    downloadCsv(rows, "p05-fit-ranking.csv");
+  });
   qs("fit-export-json").addEventListener("click", () => downloadJson(_lastData, "p05-fit-analysis.json"));
 
   runAnalyze();

@@ -1,6 +1,6 @@
 /* Workspace 1: Distribution Explorer & Comparator */
 
-import { apiRequest, downloadBackendPng, downloadJson } from "../api.js";
+import { apiRequest, downloadBackendPng, downloadCsv, downloadJson } from "../api.js";
 import { downloadSvgElement, renderDistributionChart } from "../chart.js";
 import { DEFAULT_EXPLORER, appState, escHtml, fmtNum, fmtPct, syncUrlState } from "../state.js";
 
@@ -448,6 +448,15 @@ export function initExplorer(catalog) {
   // Exports
   qs("exp-export-svg").addEventListener("click", () => downloadSvgElement(qs("exp-svg"), `p05-${appState.explorer.dist}.svg`));
   qs("exp-export-png").addEventListener("click", () => downloadBackendPng(_lastExport, `p05-${appState.explorer.dist}.png`));
+  qs("exp-export-csv").addEventListener("click", () => {
+    const curve = _lastData?.curves?.[0];
+    if (!curve) return;
+    const rows = [["x", "density", "cdf"]];
+    for (let i = 0; i < curve.x.length; i += 1) {
+      rows.push([curve.x[i], curve.density[i], curve.cdf[i]]);
+    }
+    downloadCsv(rows, `p05-${appState.explorer.dist}.csv`);
+  });
   qs("exp-export-json").addEventListener("click", () => downloadJson(_lastData, `p05-${appState.explorer.dist}.json`));
 
   renderParamControls();

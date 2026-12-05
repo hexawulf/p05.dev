@@ -1,6 +1,6 @@
 /* Workspace 4: CLT Sampling Distribution Lab & Discrete Joint (X, Y) Matrix */
 
-import { apiRequest, downloadBackendPng, downloadJson } from "../api.js";
+import { apiRequest, downloadBackendPng, downloadCsv, downloadJson } from "../api.js";
 import { downloadSvgElement, renderHistogramChart, renderJointHeatmapChart } from "../chart.js";
 import { JOINT_PRESETS } from "../presets.js";
 import { appState, escHtml, fmtNum, syncUrlState } from "../state.js";
@@ -290,6 +290,24 @@ export function initSimulators() {
   // Exports
   qs("sim-export-svg").addEventListener("click", () => downloadSvgElement(qs("sim-svg"), `p05-${appState.simSub}.svg`));
   qs("sim-export-png").addEventListener("click", () => downloadBackendPng(_lastExport, `p05-${appState.simSub}.png`));
+  qs("sim-export-csv").addEventListener("click", () => {
+    if (!_lastData) return;
+    let rows = [];
+    if (appState.simSub === "clt") {
+      rows = [["bin_low", "bin_high", "count", "density"]];
+      const h = _lastData.histogram;
+      for (let i = 0; i < h.counts.length; i += 1) {
+        rows.push([h.edges[i], h.edges[i + 1], h.counts[i], h.densities[i]]);
+      }
+    } else {
+      rows = [["X \\ Y", ..._lastData.y_values, "P(X=x)"]];
+      _lastData.x_values.forEach((xv, i) => {
+        rows.push([xv, ..._lastData.matrix[i], _lastData.marginal_x[i]]);
+      });
+      rows.push(["P(Y=y)", ..._lastData.marginal_y, _lastData.sum_p]);
+    }
+    downloadCsv(rows, `p05-${appState.simSub}.csv`);
+  });
   qs("sim-export-json").addEventListener("click", () => downloadJson(_lastData, `p05-${appState.simSub}.json`));
 
   switchSimSub(appState.simSub);
