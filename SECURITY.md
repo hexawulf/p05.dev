@@ -40,6 +40,5 @@ You can expect an acknowledgement within 72 hours.
 - **Minimal server:** uvicorn binds to `127.0.0.1` behind nginx, which
   terminates TLS.
 - **Supply chain:** GitHub Actions are pinned to commit SHAs and kept current
-  by Dependabot (pip + Actions). CI runs `ruff`, the pytest suite against the
-  real `stats_helper` package, and `pip-audit` on the production
-  requirements.
+  by Dependabot (pip + Actions). CI runs `ruff`, the full pytest suite, and
+  `pip-audit` on the production requirements.
