@@ -25,7 +25,9 @@ def _assert_close(actual: Any, expected: Any, path: str = "$") -> None:
     elif isinstance(expected, int):
         assert actual == expected, f"{path}: expected {expected!r}, got {actual!r}"
     elif isinstance(expected, float):
-        assert isinstance(actual, (int, float)) and not isinstance(actual, bool), f"{path}: expected float, got {actual!r}"
+        assert isinstance(actual, (int, float)) and not isinstance(actual, bool), (
+            f"{path}: expected float, got {actual!r}"
+        )
         assert math.isclose(float(actual), expected, rel_tol=1e-12, abs_tol=1e-15), (
             f"{path}: expected {expected!r}, got {actual!r}"
         )

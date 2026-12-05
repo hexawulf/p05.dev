@@ -18,21 +18,43 @@ MAX_BINS = 200
 
 _THEMES: dict[str, dict[str, str]] = {
     "light": {
-        "bg": "#ffffff", "axes_bg": "#f8fafc", "fg": "#0f172a", "muted": "#475569",
-        "grid": "#cbd5e1", "spine": "#cbd5e1", "accent": "#0f766e", "accent_fill": "#14b8a6",
-        "bar_muted": "#94a3b8", "hist_fill": "#99f6e4", "hist_edge": "#0d9488",
-        "marker": "#0d9488", "ref_line": "#64748b",
+        "bg": "#ffffff",
+        "axes_bg": "#f8fafc",
+        "fg": "#0f172a",
+        "muted": "#475569",
+        "grid": "#cbd5e1",
+        "spine": "#cbd5e1",
+        "accent": "#0f766e",
+        "accent_fill": "#14b8a6",
+        "bar_muted": "#94a3b8",
+        "hist_fill": "#99f6e4",
+        "hist_edge": "#0d9488",
+        "marker": "#0d9488",
+        "ref_line": "#64748b",
     },
     "dark": {
-        "bg": "#1e293b", "axes_bg": "#0f172a", "fg": "#f8fafc", "muted": "#94a3b8",
-        "grid": "#334155", "spine": "#475569", "accent": "#2dd4bf", "accent_fill": "#14b8a6",
-        "bar_muted": "#475569", "hist_fill": "#134e4a", "hist_edge": "#2dd4bf",
-        "marker": "#5eead4", "ref_line": "#94a3b8",
+        "bg": "#1e293b",
+        "axes_bg": "#0f172a",
+        "fg": "#f8fafc",
+        "muted": "#94a3b8",
+        "grid": "#334155",
+        "spine": "#475569",
+        "accent": "#2dd4bf",
+        "accent_fill": "#14b8a6",
+        "bar_muted": "#475569",
+        "hist_fill": "#134e4a",
+        "hist_edge": "#2dd4bf",
+        "marker": "#5eead4",
+        "ref_line": "#94a3b8",
     },
 }
 
-_CMAP_LIGHT = LinearSegmentedColormap.from_list("wulf_teal_light", ["#f0fdfa", "#99f6e4", "#2dd4bf", "#0d9488", "#115e59"])
-_CMAP_DARK = LinearSegmentedColormap.from_list("wulf_teal_dark", ["#0f172a", "#134e4a", "#0d9488", "#2dd4bf", "#99f6e4"])
+_CMAP_LIGHT = LinearSegmentedColormap.from_list(
+    "wulf_teal_light", ["#f0fdfa", "#99f6e4", "#2dd4bf", "#0d9488", "#115e59"]
+)
+_CMAP_DARK = LinearSegmentedColormap.from_list(
+    "wulf_teal_dark", ["#0f172a", "#134e4a", "#0d9488", "#2dd4bf", "#99f6e4"]
+)
 
 
 def _chk(cond: bool, msg: str) -> None:
@@ -91,7 +113,11 @@ def _plot_discrete_bars(
             if (
                 not has_hl
                 or (highlight_k is not None and int(k) == highlight_k)
-                or (highlight_min is not None and highlight_max is not None and highlight_min <= int(k) <= highlight_max)
+                or (
+                    highlight_min is not None
+                    and highlight_max is not None
+                    and highlight_min <= int(k) <= highlight_max
+                )
             )
             else pal["bar_muted"]
             for k in ks
@@ -107,7 +133,9 @@ def _plot_discrete_bars(
     return _png_bytes(fig)
 
 
-def _plot_discrete_cdf(ks: np.ndarray, cdf: np.ndarray, title: str, theme: str, highlight_k: int | None, hl_val: float | None) -> bytes:
+def _plot_discrete_cdf(
+    ks: np.ndarray, cdf: np.ndarray, title: str, theme: str, highlight_k: int | None, hl_val: float | None
+) -> bytes:
     fig, ax, pal = _new_figure((6.4, 3.3), theme)
     ax.step(ks, cdf, where="post", linewidth=2.0, color=pal["accent"])
     if highlight_k is not None and hl_val is not None:
@@ -120,10 +148,28 @@ def _plot_discrete_cdf(ks: np.ndarray, cdf: np.ndarray, title: str, theme: str, 
     return _png_bytes(fig)
 
 
-def _plot_discrete_sim(data: np.ndarray, xs: np.ndarray, pmf: np.ndarray, max_k: int, bins: int, title: str, w: int, h: int, theme: str) -> bytes:
+def _plot_discrete_sim(
+    data: np.ndarray,
+    xs: np.ndarray,
+    pmf: np.ndarray,
+    max_k: int,
+    bins: int,
+    title: str,
+    w: int,
+    h: int,
+    theme: str,
+) -> bytes:
     fig, ax, pal = _new_figure((w / 140, h / 140), theme)
     hist_bins = np.arange(-0.5, max_k + 1.5, 1.0) if max_k <= 60 else bins
-    ax.hist(data, bins=hist_bins, density=True, color=pal["hist_fill"], edgecolor=pal["hist_edge"], alpha=0.8, label="Simulated")
+    ax.hist(
+        data,
+        bins=hist_bins,
+        density=True,
+        color=pal["hist_fill"],
+        edgecolor=pal["hist_edge"],
+        alpha=0.8,
+        label="Simulated",
+    )
     ax.plot(xs, pmf, "o-", linewidth=2.0, markersize=4, color=pal["accent"], label="Exact PMF")
     ax.set_title(title)
     ax.set_xlabel("k")
@@ -132,7 +178,9 @@ def _plot_discrete_sim(data: np.ndarray, xs: np.ndarray, pmf: np.ndarray, max_k:
     return _png_bytes(fig)
 
 
-def _plot_continuous_cdf(xs: np.ndarray, cdf: np.ndarray, title: str, theme: str, highlight_x: float | None, hl_val: float | None) -> bytes:
+def _plot_continuous_cdf(
+    xs: np.ndarray, cdf: np.ndarray, title: str, theme: str, highlight_x: float | None, hl_val: float | None
+) -> bytes:
     fig, ax, pal = _new_figure((6.4, 3.3), theme)
     ax.plot(xs, cdf, linewidth=2.2, color=pal["accent"])
     if highlight_x is not None and hl_val is not None:
@@ -165,8 +213,13 @@ def _resolve_exp_xmax(lam: float, xmax: float | None, highlight_x: float | None)
 
 
 def plot_normal_pdf(
-    mu: float, sigma: float, w: int = 960, h: int = 480,
-    shade_low: float | None = None, shade_high: float | None = None, theme: str = "light",
+    mu: float,
+    sigma: float,
+    w: int = 960,
+    h: int = 480,
+    shade_low: float | None = None,
+    shade_high: float | None = None,
+    theme: str = "light",
 ) -> bytes:
     _chk_finite((mu, "mu"), (sigma, "sigma"))
     _chk(sigma > 0.0, "sigma must be > 0")
@@ -201,7 +254,9 @@ def plot_normal_pdf(
     return _png_bytes(fig)
 
 
-def plot_sim_poisson(n: int, lam: float, bins: int = 50, w: int = 960, h: int = 480, theme: str = "light") -> bytes:
+def plot_sim_poisson(
+    n: int, lam: float, bins: int = 50, w: int = 960, h: int = 480, theme: str = "light"
+) -> bytes:
     _chk(isinstance(n, int) and 1 <= n <= MAX_SIM_N, f"n must be integer in [1, {MAX_SIM_N}]")
     _chk_finite((lam, "lam"))
     _chk(lam > 0.0, "lambda must be > 0")
@@ -209,10 +264,14 @@ def plot_sim_poisson(n: int, lam: float, bins: int = 50, w: int = 960, h: int = 
     data = np.random.default_rng().poisson(lam, size=n)
     max_k = max(10, int(data.max()))
     xs = np.arange(0, max_k + 1)
-    return _plot_discrete_sim(data, xs, stats.poisson.pmf(xs, lam), max_k, bins, f"Poisson(λ={lam:g}) simulation (n={n:,})", w, h, theme)
+    return _plot_discrete_sim(
+        data, xs, stats.poisson.pmf(xs, lam), max_k, bins, f"Poisson(λ={lam:g}) simulation (n={n:,})", w, h, theme
+    )
 
 
-def plot_sim_binom(n: int, N: int, p: float, bins: int = 50, w: int = 960, h: int = 480, theme: str = "light") -> bytes:
+def plot_sim_binom(
+    n: int, N: int, p: float, bins: int = 50, w: int = 960, h: int = 480, theme: str = "light"
+) -> bytes:
     _chk(isinstance(n, int) and 1 <= n <= MAX_SIM_N, f"n must be integer in [1, {MAX_SIM_N}]")
     _chk(isinstance(N, int) and 0 <= N <= MAX_DISCRETE_N, f"N must be integer in [0, {MAX_DISCRETE_N}]")
     _chk_finite((p, "p"))
@@ -220,34 +279,72 @@ def plot_sim_binom(n: int, N: int, p: float, bins: int = 50, w: int = 960, h: in
     _chk(isinstance(bins, int) and 1 <= bins <= MAX_BINS, f"bins must be integer in [1, {MAX_BINS}]")
     data = np.random.default_rng().binomial(N, p, size=n)
     xs = np.arange(0, N + 1)
-    return _plot_discrete_sim(data, xs, stats.binom.pmf(xs, N, p), N, bins, f"Binomial(N={N}, p={p:g}) simulation (n={n:,})", w, h, theme)
+    return _plot_discrete_sim(
+        data, xs, stats.binom.pmf(xs, N, p), N, bins, f"Binomial(N={N}, p={p:g}) simulation (n={n:,})", w, h, theme
+    )
 
 
 def plot_pmf_poisson(
-    lam: float, kmax: int | None = None, highlight_k: int | None = None,
-    highlight_min: int | None = None, highlight_max: int | None = None, theme: str = "light",
+    lam: float,
+    kmax: int | None = None,
+    highlight_k: int | None = None,
+    highlight_min: int | None = None,
+    highlight_max: int | None = None,
+    theme: str = "light",
 ) -> bytes:
     kmax_i = _resolve_pois_kmax(lam, kmax)
     ks = np.arange(0, kmax_i + 1)
-    return _plot_discrete_bars(ks, stats.poisson.pmf(ks, lam), f"Poisson PMF (λ={lam:g})", "k", "P(X = k)", theme, highlight_k, highlight_min, highlight_max)
+    return _plot_discrete_bars(
+        ks,
+        stats.poisson.pmf(ks, lam),
+        f"Poisson PMF (λ={lam:g})",
+        "k",
+        "P(X = k)",
+        theme,
+        highlight_k,
+        highlight_min,
+        highlight_max,
+    )
 
 
-def plot_poisson_cdf(lam: float, kmax: int | None = None, highlight_k: int | None = None, theme: str = "light") -> bytes:
+def plot_poisson_cdf(
+    lam: float, kmax: int | None = None, highlight_k: int | None = None, theme: str = "light"
+) -> bytes:
     kmax_i = _resolve_pois_kmax(lam, kmax)
     ks = np.arange(0, kmax_i + 1)
-    hl_val = float(stats.poisson.cdf(highlight_k, lam)) if (highlight_k is not None and 0 <= highlight_k <= kmax_i) else None
-    return _plot_discrete_cdf(ks, stats.poisson.cdf(ks, lam), f"Poisson CDF (λ={lam:g})", theme, highlight_k, hl_val)
+    hl_val = (
+        float(stats.poisson.cdf(highlight_k, lam))
+        if (highlight_k is not None and 0 <= highlight_k <= kmax_i)
+        else None
+    )
+    return _plot_discrete_cdf(
+        ks, stats.poisson.cdf(ks, lam), f"Poisson CDF (λ={lam:g})", theme, highlight_k, hl_val
+    )
 
 
 def plot_pmf_binom(
-    n: int, p: float, highlight_k: int | None = None,
-    highlight_min: int | None = None, highlight_max: int | None = None, theme: str = "light",
+    n: int,
+    p: float,
+    highlight_k: int | None = None,
+    highlight_min: int | None = None,
+    highlight_max: int | None = None,
+    theme: str = "light",
 ) -> bytes:
     _chk(isinstance(n, int) and 0 <= n <= MAX_DISCRETE_N, f"n must be integer in [0, {MAX_DISCRETE_N}]")
     _chk_finite((p, "p"))
     _chk(0.0 <= p <= 1.0, "p must be in [0,1]")
     ks = np.arange(0, n + 1)
-    return _plot_discrete_bars(ks, stats.binom.pmf(ks, n, p), f"Binomial PMF (n={n}, p={p:g})", "k", "P(X = k)", theme, highlight_k, highlight_min, highlight_max)
+    return _plot_discrete_bars(
+        ks,
+        stats.binom.pmf(ks, n, p),
+        f"Binomial PMF (n={n}, p={p:g})",
+        "k",
+        "P(X = k)",
+        theme,
+        highlight_k,
+        highlight_min,
+        highlight_max,
+    )
 
 
 def plot_cdf_binom(n: int, p: float, highlight_k: int | None = None, theme: str = "light") -> bytes:
@@ -255,8 +352,12 @@ def plot_cdf_binom(n: int, p: float, highlight_k: int | None = None, theme: str 
     _chk_finite((p, "p"))
     _chk(0.0 <= p <= 1.0, "p must be in [0,1]")
     ks = np.arange(0, n + 1)
-    hl_val = float(stats.binom.cdf(highlight_k, n, p)) if (highlight_k is not None and 0 <= highlight_k <= n) else None
-    return _plot_discrete_cdf(ks, stats.binom.cdf(ks, n, p), f"Binomial CDF (n={n}, p={p:g})", theme, highlight_k, hl_val)
+    hl_val = (
+        float(stats.binom.cdf(highlight_k, n, p)) if (highlight_k is not None and 0 <= highlight_k <= n) else None
+    )
+    return _plot_discrete_cdf(
+        ks, stats.binom.cdf(ks, n, p), f"Binomial CDF (n={n}, p={p:g})", theme, highlight_k, hl_val
+    )
 
 
 def plot_heat_joint(pairs: dict[tuple[float, float], float], theme: str = "light") -> bytes:
@@ -272,7 +373,14 @@ def plot_heat_joint(pairs: dict[tuple[float, float], float], theme: str = "light
     fig, ax, pal = _new_figure((5.4, 4.2), theme)
     ax.grid(False)
     vmax = float(mat.max()) if float(mat.max()) > 0 else 1.0
-    im = ax.imshow(mat, origin="lower", cmap=_CMAP_DARK if theme == "dark" else _CMAP_LIGHT, vmin=0.0, vmax=vmax, aspect="auto")
+    im = ax.imshow(
+        mat,
+        origin="lower",
+        cmap=_CMAP_DARK if theme == "dark" else _CMAP_LIGHT,
+        vmin=0.0,
+        vmax=vmax,
+        aspect="auto",
+    )
     ax.set_title("Joint Distribution Heatmap  p(x, y)")
     ax.set_xlabel("X")
     ax.set_ylabel("Y")
@@ -283,8 +391,14 @@ def plot_heat_joint(pairs: dict[tuple[float, float], float], theme: str = "light
         for yi in range(len(ys)):
             for xi in range(len(xs)):
                 val = mat[yi, xi]
-                txt_col = ("#0f172a" if val >= mid else "#f8fafc") if theme == "dark" else ("#ffffff" if val >= mid else "#0f172a")
-                ax.text(xi, yi, f"{val:.4g}", ha="center", va="center", color=txt_col, fontsize=10, fontweight="bold")
+                txt_col = (
+                    ("#0f172a" if val >= mid else "#f8fafc")
+                    if theme == "dark"
+                    else ("#ffffff" if val >= mid else "#0f172a")
+                )
+                ax.text(
+                    xi, yi, f"{val:.4g}", ha="center", va="center", color=txt_col, fontsize=10, fontweight="bold"
+                )
     cbar = fig.colorbar(im, ax=ax, shrink=0.85, label="p(x, y)")
     cbar.ax.yaxis.label.set_color(pal["muted"])
     cbar.ax.tick_params(colors=pal["muted"], labelsize=8)
@@ -297,7 +411,9 @@ def plot_clt(mu: float, sigma: float, n: int, lower: float, upper: float, theme:
     _chk(isinstance(n, int) and n >= 1, "n must be integer >= 1")
     sigma_bar = sigma / math.sqrt(n)
     lo, hi = min(lower, upper), max(lower, upper)
-    xs = np.linspace(min(mu - 4.0 * sigma_bar, lo - 0.5 * sigma_bar), max(mu + 4.0 * sigma_bar, hi + 0.5 * sigma_bar), 600)
+    xs = np.linspace(
+        min(mu - 4.0 * sigma_bar, lo - 0.5 * sigma_bar), max(mu + 4.0 * sigma_bar, hi + 0.5 * sigma_bar), 600
+    )
     pdf = stats.norm.pdf(xs, loc=mu, scale=sigma_bar)
     prob = float(stats.norm.cdf(hi, loc=mu, scale=sigma_bar) - stats.norm.cdf(lo, loc=mu, scale=sigma_bar))
     fig, ax, pal = _new_figure((6.4, 3.5), theme)
@@ -317,10 +433,20 @@ def plot_geometric_pmf(p: float, kmax: int = 20, highlight_k: int | None = None,
     _chk(0.0 < p <= 1.0, "p must be in (0,1]")
     _chk(isinstance(kmax, int) and 0 <= kmax <= MAX_KMAX, f"kmax must be integer in [0, {MAX_KMAX}]")
     ks = np.arange(0, kmax + 1)
-    return _plot_discrete_bars(ks, ((1.0 - p) ** ks) * p, f"Geometric PMF (p={p:g}, failures before 1st success)", "k (failures before first success)", "P(X = k)", theme, highlight_k)
+    return _plot_discrete_bars(
+        ks,
+        ((1.0 - p) ** ks) * p,
+        f"Geometric PMF (p={p:g}, failures before 1st success)",
+        "k (failures before first success)",
+        "P(X = k)",
+        theme,
+        highlight_k,
+    )
 
 
-def plot_exponential_pdf(lam: float, xmax: float | None = None, highlight_x: float | None = None, theme: str = "light") -> bytes:
+def plot_exponential_pdf(
+    lam: float, xmax: float | None = None, highlight_x: float | None = None, theme: str = "light"
+) -> bytes:
     xs = np.linspace(0.0, _resolve_exp_xmax(lam, xmax, highlight_x), 400)
     pdf = stats.expon.pdf(xs, scale=1.0 / lam)
     fig, ax, pal = _new_figure((6.4, 3.3), theme)
@@ -337,10 +463,18 @@ def plot_exponential_pdf(lam: float, xmax: float | None = None, highlight_x: flo
     return _png_bytes(fig)
 
 
-def plot_exponential_cdf(lam: float, xmax: float | None = None, highlight_x: float | None = None, theme: str = "light") -> bytes:
+def plot_exponential_cdf(
+    lam: float, xmax: float | None = None, highlight_x: float | None = None, theme: str = "light"
+) -> bytes:
     xs = np.linspace(0.0, _resolve_exp_xmax(lam, xmax, highlight_x), 400)
-    hl_val = float(stats.expon.cdf(highlight_x, scale=1.0 / lam)) if (highlight_x is not None and math.isfinite(highlight_x) and highlight_x >= 0) else None
-    return _plot_continuous_cdf(xs, stats.expon.cdf(xs, scale=1.0 / lam), f"Exponential CDF (λ={lam:g})", theme, highlight_x, hl_val)
+    hl_val = (
+        float(stats.expon.cdf(highlight_x, scale=1.0 / lam))
+        if (highlight_x is not None and math.isfinite(highlight_x) and highlight_x >= 0)
+        else None
+    )
+    return _plot_continuous_cdf(
+        xs, stats.expon.cdf(xs, scale=1.0 / lam), f"Exponential CDF (λ={lam:g})", theme, highlight_x, hl_val
+    )
 
 
 def plot_uniform_pdf(a: float, b: float, highlight_x: float | None = None, theme: str = "light") -> bytes:
@@ -371,5 +505,9 @@ def plot_uniform_cdf(a: float, b: float, highlight_x: float | None = None, theme
     pad = (b - a) * 0.2
     xs = np.linspace(a - pad, b + pad, 500)
     ys = np.clip((xs - a) / (b - a), 0.0, 1.0)
-    hl_val = float(np.clip((highlight_x - a) / (b - a), 0.0, 1.0)) if (highlight_x is not None and math.isfinite(highlight_x)) else None
+    hl_val = (
+        float(np.clip((highlight_x - a) / (b - a), 0.0, 1.0))
+        if (highlight_x is not None and math.isfinite(highlight_x))
+        else None
+    )
     return _plot_continuous_cdf(xs, ys, f"Uniform CDF [a={a:g}, b={b:g}]", theme, highlight_x, hl_val)
