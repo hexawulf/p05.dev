@@ -1,3 +1,9 @@
+[project]
+name = "p05-dev"
+version = "1.1.0"
+description = "Self-hosted interactive probability & statistics workbench backed by FastAPI and SciPy"
+requires-python = ">=3.12"
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

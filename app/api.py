@@ -1,8 +1,6 @@
 """FastAPI application for p05.dev (probplots-web v2 + backwards-compatible v1 routes)."""
 
 import math
-import os
-import sys
 from pathlib import Path
 from typing import Literal
 
@@ -53,8 +51,9 @@ from .plotting import (
     plot_uniform_cdf,
     plot_uniform_pdf,
 )
+from .stats.joint import compute_joint_stats
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = REPO_ROOT / "static"
 INDEX_HTML = STATIC_DIR / "index.html"
@@ -62,51 +61,25 @@ INDEX_HTML = STATIC_DIR / "index.html"
 ThemeName = Literal["light", "dark"]
 
 OPENAPI_TAGS = [
-    {"name": "v2 Distributions", "description": "14 continuous & discrete distributions, sf/isf tails, quantiles & overlays."},
-    {"name": "v2 Hypothesis Tests", "description": "z/t/Welch means, Wilson proportions, power/sample size, chi-squared & ANOVA."},
-    {"name": "v2 Data & Fitting", "description": "Empirical descriptives, Hist+KDE, MLE fitting (AIC/KS) & Q-Q plots."},
-    {"name": "v2 Simulators", "description": "CLT sampling distribution lab & discrete joint (X, Y) matrix analyzer."},
+    {
+        "name": "v2 Distributions",
+        "description": "14 continuous & discrete distributions, sf/isf tails, quantiles & overlays.",
+    },
+    {
+        "name": "v2 Hypothesis Tests",
+        "description": "z/t/Welch means, Wilson proportions, power/sample size, chi-squared & ANOVA.",
+    },
+    {
+        "name": "v2 Data & Fitting",
+        "description": "Empirical descriptives, Hist+KDE, MLE fitting (AIC/KS) & Q-Q plots.",
+    },
+    {
+        "name": "v2 Simulators",
+        "description": "CLT sampling distribution lab & discrete joint (X, Y) matrix analyzer.",
+    },
     {"name": "v1 Legacy", "description": "100% backwards-compatible probplots v1 /api/* & /plot/* routes."},
     {"name": "System", "description": "Health, metadata, UI shell & high-res PNG export."},
 ]
-
-# ===== Local helper import with configurable path + sandbox stub =====
-_helper_candidates = [
-    os.environ.get("PROBPLOTS_HELPER_DIR"),
-    str(REPO_ROOT.parent / "probplots"),
-    "/home/zk/projects/probplots",
-]
-for _cand in _helper_candidates:
-    if _cand and Path(_cand).is_dir() and _cand not in sys.path:
-        sys.path.insert(0, _cand)
-
-_stats_helper_error: Exception | None = None
-try:
-    from stats_helper import compute_joint_stats  # type: ignore[import-not-found]
-except ImportError as _exc:
-    _stats_helper_error = _exc
-
-    def compute_joint_stats(joint: dict[tuple[float, float], float]) -> dict:
-        if os.environ.get("PROBPLOTS_STUB") == "1":
-            xs = sorted({x for (x, _) in joint})
-            ys = sorted({y for (_, y) in joint})
-            return {
-                "support_X": xs,
-                "support_Y": ys,
-                "joint": [{"x": x, "y": y, "p": p} for (x, y), p in sorted(joint.items())],
-                "marginal_X": {},
-                "marginal_Y": {},
-                "independent": False,
-                "E": {"EX": 0.0, "EY": 0.0},
-                "Var": {"VarX": 0.0, "VarY": 0.0},
-                "Cov": 0.0,
-                "Corr": None,
-                "stub": True,
-            }
-        raise RuntimeError(
-            "stats_helper package not available; install probplots or set PROBPLOTS_STUB=1"
-        ) from _stats_helper_error
-
 
 app = FastAPI(
     title="p05.dev — Interactive Probability & Statistics Workbench",
@@ -141,6 +114,8 @@ async def add_security_headers(request: Request, call_next):
             "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; "
             "connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         )
+    elif request.url.path not in ("/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"):
+        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
     return response
 
 
@@ -149,10 +124,16 @@ def _bad(exc: Exception) -> None:
 
 
 def _parse_joint_pairs(pairs: str) -> dict[tuple[float, float], float]:
+    if len(pairs) > 16_384:
+        raise ValueError("pairs parameter exceeds maximum length (16384 chars)")
     items = [t.strip() for t in pairs.strip().split(";") if t.strip()]
     if not items:
         raise ValueError("pairs must contain at least one x,y,p triple")
+    if len(items) > 400:
+        raise ValueError("pairs must contain at most 400 x,y,p triples")
     joint: dict[tuple[float, float], float] = {}
+    xs_seen: set[float] = set()
+    ys_seen: set[float] = set()
     total = 0.0
     for item in items:
         parts = [part.strip() for part in item.split(",")]
@@ -163,6 +144,10 @@ def _parse_joint_pairs(pairs: str) -> dict[tuple[float, float], float]:
             raise ValueError("x, y, and p must be finite numbers")
         if p < 0.0:
             raise ValueError("probabilities must be >= 0")
+        xs_seen.add(x)
+        ys_seen.add(y)
+        if len(xs_seen) > 20 or len(ys_seen) > 20:
+            raise ValueError("joint distribution supports at most 20 distinct X and 20 distinct Y values")
         joint[(x, y)] = joint.get((x, y), 0.0) + p
         total += p
     if abs(total - 1.0) > 1e-10:
@@ -473,9 +458,7 @@ def http_plot_normal(
     theme: ThemeName = "light",
 ):
     try:
-        return _png_response(
-            plot_normal_pdf(mu, sigma, shade_low=shade_low, shade_high=shade_high, theme=theme)
-        )
+        return _png_response(plot_normal_pdf(mu, sigma, shade_low=shade_low, shade_high=shade_high, theme=theme))
     except ValueError as exc:
         _bad(exc)
 
@@ -491,9 +474,7 @@ def http_plot_sim_pois(n: int = 50000, lam: float = 3.0, bins: int = 50, theme: 
 
 @app.get("/plot/sim/binom", tags=["v1 Legacy"])
 @app.get("/plot/png/binomial_sim", tags=["v1 Legacy"])
-def http_plot_sim_binom(
-    n: int = 50000, N: int = 20, p: float = 0.3, bins: int = 50, theme: ThemeName = "light"
-):
+def http_plot_sim_binom(n: int = 50000, N: int = 20, p: float = 0.3, bins: int = 50, theme: ThemeName = "light"):
     try:
         return _png_response(plot_sim_binom(n, N, p, bins=bins, theme=theme))
     except ValueError as exc:

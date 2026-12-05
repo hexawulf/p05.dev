@@ -15,9 +15,6 @@ concurrency:
 env:
   # Same Python as production (piapps venv).
   PYTHON_VERSION: "3.14"
-  # The stats_helper package lives in hexawulf/probplots. Pin the commit the
-  # production sibling checkout runs, so CI tests the same helper code.
-  PROBPLOTS_SHA: 45af93b526b65fb9396502fdf97da4b7d5e14c82
 
 jobs:
   test:
@@ -25,35 +22,50 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PROBPLOTS_HELPER_DIR: ${{ github.workspace }}/probplots
       OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: app-src
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: hexawulf/probplots
-          ref: ${{ env.PROBPLOTS_SHA }}
-          path: probplots
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: |
-            app-src/requirements.txt
-            app-src/requirements-dev.txt
+            requirements.lock
+            requirements-dev.lock
       - name: Install dependencies
-        working-directory: app-src
-        run: python -m pip install -r requirements.txt -r requirements-dev.txt
+        run: python -m pip install --require-hashes -r requirements-dev.lock
       - name: Lint (ruff)
-        working-directory: app-src
         run: ruff check .
-      - name: Tests (pytest, real stats_helper)
-        working-directory: app-src
-        run: pytest
+      - name: Format check (ruff format --check)
+        run: ruff format --check .
+      - name: Tests (pytest)
+        run: pytest --ignore=tests/e2e
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock
+            requirements-dev.lock
+      - name: Install dependencies
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: E2E (Playwright + axe-core + CSP + 390px)
+        run: pytest tests/e2e
 
   audit:
     name: audit
@@ -69,4 +81,4 @@ jobs:
       - name: Install pip-audit
         run: python -m pip install pip-audit==2.10.1
       - name: Audit production dependencies
-        run: pip-audit -r requirements.txt --strict
+        run: pip-audit -r requirements.lock --strict --disable-pip

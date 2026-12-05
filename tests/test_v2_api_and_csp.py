@@ -56,7 +56,7 @@ def test_wcag_aa_contrast_all_theme_pairs():
 
 def test_static_csp_hygiene():
     html = (REPO_ROOT / "static" / "index.html").read_text(encoding="utf-8")
-    assert not re.search(r'\sstyle\s*=', html, re.IGNORECASE), "Inline style= attribute forbidden by CSP"
+    assert not re.search(r"\sstyle\s*=", html, re.IGNORECASE), "Inline style= attribute forbidden by CSP"
     assert "<style" not in html.lower(), "Inline <style> block forbidden by CSP"
     assert "data:image/" not in html.lower(), "data:image URI forbidden by CSP"
     for m in re.finditer(r"<script([^>]*)>(.*?)</script>", html, re.IGNORECASE | re.DOTALL):
@@ -123,7 +123,10 @@ def test_v2_http_endpoints_and_png_export():
         {
             "kind": "curve",
             "title": "Normal",
-            "payload": {"family": "continuous", "curves": [{"label": "N(0,1)", "x": [-2, 0, 2], "y": [0.05, 0.4, 0.05]}]},
+            "payload": {
+                "family": "continuous",
+                "curves": [{"label": "N(0,1)", "x": [-2, 0, 2], "y": [0.05, 0.4, 0.05]}],
+            },
         },
         {
             "kind": "histogram",

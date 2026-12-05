@@ -2,12 +2,29 @@
 
 All notable changes to `p05.dev` (formerly `probplots-web`, [github.com/hexawulf/p05.dev](https://github.com/hexawulf/p05.dev)) are documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-05
+
+Folded `hexawulf/probplots` into `p05.dev`, minimized v1 helpers, added Playwright E2E + security audit + hash-locked installs + tag-driven releases, polished mobile/desktop UI, and added CSV export & simulator permalinks.
 
 ### Added
-- **CI** (`.github/workflows/ci.yml`): `ruff check`, the pytest suite against the real `stats_helper` package (pinned `hexawulf/probplots` commit, as on production) on Python 3.14, and `pip-audit --strict` on `requirements.txt`. Actions are SHA-pinned with `persist-credentials: false` and read-only permissions.
-- **Dependabot** for pip and GitHub Actions (weekly, minor/patch grouped).
-- **`SECURITY.md`**: supported versions, private reporting and a summary of the security controls.
+- **Vendored `JointDist` (`app/stats/joint.py`):** Merged `stats_helper/joint_dist.py` from `hexawulf/probplots@45af93b` directly into `app/stats/` with full type annotations and hand-computed unit tests (`tests/test_joint.py`). No sibling `probplots` directory is required at runtime or in CI.
+- **Hash-Locked Dependencies (`requirements.lock`, `requirements-dev.lock`):** Universal SHA-256 hash locks compiled via `uv pip compile --generate-hashes --universal --python-version 3.14` (folding Dependabot floor bumps #7–#11). CI and `scripts/install.sh` now install with `pip install --require-hashes`.
+- **Browser E2E & Accessibility Gate (`tests/e2e/`):** Playwright suite verifying all 4 workspaces + Joint Matrix, SVG rendering, About modal (version, author, release-notes link), keyboard shortcuts, 0 CSP violations, 0 serious/critical `axe-core` WCAG 2.1 AA violations (light & dark, 1440 px & 390 px), and 390 px overflow/hit-tests, plus a dedicated CI `e2e` job.
+- **Security Audit & Fixes (`docs/security/SECURITY_AUDIT_2026-12-05.md`):** Audited all v1/v2 routes, PNG export, CSP, nginx template, and scripts; bounded `PngExportRequest.payload` arrays/matrices (SEC-001), capped `_parse_joint_pairs` length & support (SEC-002), capped `ChiSqTestRequest` columns & `AnovaTestRequest` raw text (SEC-003), dropped credentialed CORS in `nginx-probplots.piapps.dev` (SEC-004), added strict CSP on API/non-root responses (SEC-005), and parameterized systemd/script paths (SEC-006), all with regression tests (`tests/test_security_fixes.py`).
+- **Tag-Driven Release Workflow (`.github/workflows/release.yml`):** Runs the full gate (`ruff check`, `ruff format --check`, `pytest`, `e2e`, `pip-audit --strict` on `requirements.lock`, version/CHANGELOG checks) before publishing a source tarball, CycloneDX 1.5 SBOM (`scripts/generate-sbom.py`), `SHA256SUMS`, and `actions/attest-build-provenance` attestation, guarded by contract tests (`tests/test_release_workflow.py`).
+- **Golden v1 Regression Suite (`tests/test_golden.py`, `tests/golden/`):** 79 golden fixtures locking all v1 JSON & PNG routes and v2 OpenAPI paths.
+- **CSV Export:** RFC 4180 + formula-injection-safe CSV export across Explorer, Inference, Fitting, and Simulators.
+- **Simulator Permalinks:** `Copy Share Link` now persists and restores CLT parameters and Joint Matrix values in URL query params.
+- **CI & Formatting:** Added `ruff format --check .`, Dependabot (pip + Actions), and `SECURITY.md`.
+
+### Changed
+- **Minimized v1 Compatibility Layer:** Refactored `app/dlbdss_core.py` to delegate to `app.stats.distributions._build_frozen` and deduplicated `app/plotting.py` (−213 LOC total) with 0 golden fixture changes.
+- **UI & Mobile Polish:** Fixed 390 px topbar wordmark clipping, converted mobile workspace tabs to a compact 2×2 grid, eliminated segmented-bar trailing whitespace, formatted Explorer bound display values cleanly, underlined inline text links for WCAG 2.1 AA compliance, and added a Release Notes button in the About modal.
+
+### Removed
+- **Removed `PROBPLOTS_HELPER_DIR` and `PROBPLOTS_STUB`:** Deleted the `sys.path` sibling lookup, fallback stub, and CI `probplots` checkout now that `JointDist` is vendored in `app/stats/joint.py`.
+- **Dropped `bin/dlbdss` CLI:** The standalone course CLI from `hexawulf/probplots` was not ported; all distribution queries, inequalities, CLT, joint analysis, and plotting are available via the p05.dev web UI and OpenAPI endpoints.
+- **Removed `UPGRADE_PLAN.md`:** Deleted the completed v1.0.0 build plan.
 
 ## [1.0.0] - 2026-11-25
 

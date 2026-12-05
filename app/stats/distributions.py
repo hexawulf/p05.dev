@@ -80,9 +80,7 @@ _CATALOG: dict[DistributionId, DistMeta] = {
         support="[0, +∞)",
         formula_latex=r"f(x) = \frac{1}{2^{k/2}\Gamma(k/2)} x^{k/2 - 1} e^{-x/2}",
         note="Sum of k independent standard normal squares; k > 0.",
-        params=(
-            ParamSpec("df", "Degrees of freedom k", "float", 4.0, 0.0, 1e5, False, True, 1.0, 1.0, 30.0),
-        ),
+        params=(ParamSpec("df", "Degrees of freedom k", "float", 4.0, 0.0, 1e5, False, True, 1.0, 1.0, 30.0),),
     ),
     "f": DistMeta(
         id="f",
@@ -105,9 +103,7 @@ _CATALOG: dict[DistributionId, DistMeta] = {
         support="[0, +∞)",
         formula_latex=r"f(x) = \lambda e^{-\lambda x}, \quad x \ge 0",
         note="Rate parameterization λ > 0 (mean = 1/λ; scipy scale = 1/λ).",
-        params=(
-            ParamSpec("lam", "Rate λ", "float", 1.0, 0.0, 1e6, False, True, 0.1, 0.1, 5.0),
-        ),
+        params=(ParamSpec("lam", "Rate λ", "float", 1.0, 0.0, 1e6, False, True, 0.1, 0.1, 5.0),),
     ),
     "uniform": DistMeta(
         id="uniform",
@@ -182,9 +178,7 @@ _CATALOG: dict[DistributionId, DistMeta] = {
         support="{0, 1, 2, …}",
         formula_latex=r"P(X=k) = \frac{\lambda^k e^{-\lambda}}{k!}",
         note="Count of independent events in a fixed interval with mean rate λ > 0.",
-        params=(
-            ParamSpec("lam", "Rate λ", "float", 4.0, 0.0, 10_000.0, False, True, 0.25, 0.5, 40.0),
-        ),
+        params=(ParamSpec("lam", "Rate λ", "float", 4.0, 0.0, 10_000.0, False, True, 0.25, 0.5, 40.0),),
     ),
     "geometric": DistMeta(
         id="geometric",
@@ -194,9 +188,7 @@ _CATALOG: dict[DistributionId, DistMeta] = {
         support="{0, 1, 2, …}",
         formula_latex=r"P(X=k) = (1-p)^k p, \quad k \in \{0,1,2,\dots\}",
         note="0-indexed failures before 1st success (scipy.stats.geom(p, loc=-1)).",
-        params=(
-            ParamSpec("p", "Success prob p", "float", 0.3, 0.0, 1.0, False, True, 0.02, 0.05, 1.0),
-        ),
+        params=(ParamSpec("p", "Success prob p", "float", 0.3, 0.0, 1.0, False, True, 0.02, 0.05, 1.0),),
     ),
     "negbinom": DistMeta(
         id="negbinom",
@@ -544,7 +536,13 @@ def _compute_region_prob(
         prob = _discrete_prob_le(frozen, a, s_min or 0.0) if is_discrete else float(frozen.cdf(a))
         comp = float(frozen.sf(math.floor(a))) if is_discrete else float(frozen.sf(a))
         expr = f"P(X ≤ {int(math.floor(a))})" if is_discrete else f"P(X ≤ {a:g})"
-        return {"probability": min(1.0, max(0.0, prob)), "complement": min(1.0, max(0.0, comp)), "expression": expr, "a": a, "b": b}
+        return {
+            "probability": min(1.0, max(0.0, prob)),
+            "complement": min(1.0, max(0.0, comp)),
+            "expression": expr,
+            "a": a,
+            "b": b,
+        }
 
     if region == "right":
         bound = b if b is not None else a
@@ -559,7 +557,13 @@ def _compute_region_prob(
             prob = float(frozen.sf(bound))
             comp = float(frozen.cdf(bound))
             expr = f"P(X ≥ {bound:g})"
-        return {"probability": min(1.0, max(0.0, prob)), "complement": min(1.0, max(0.0, comp)), "expression": expr, "a": a, "b": bound}
+        return {
+            "probability": min(1.0, max(0.0, prob)),
+            "complement": min(1.0, max(0.0, comp)),
+            "expression": expr,
+            "a": a,
+            "b": bound,
+        }
 
     if region == "interval":
         if a is None or b is None:
@@ -795,9 +799,7 @@ def evaluate_distribution(req: DistEvaluateRequest) -> dict[str, Any]:
         ov_label = ov.label or _format_label(ov.dist, ov_p)
         overlay_specs.append((ov.dist, ov_p, ov_frozen, ov_label))
 
-    primary_curve = _sample_curve(
-        req.dist, p, frozen, x_min, x_max, req.points, _format_label(req.dist, p)
-    )
+    primary_curve = _sample_curve(req.dist, p, frozen, x_min, x_max, req.points, _format_label(req.dist, p))
     overlay_curves = [
         _sample_curve(ov_id, ov_p, ov_frozen, x_min, x_max, req.points, ov_label)
         for ov_id, ov_p, ov_frozen, ov_label in overlay_specs

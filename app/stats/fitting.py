@@ -63,7 +63,9 @@ def _compute_bin_count(arr: np.ndarray, rule: str, manual_bins: int) -> int:
     return int(max(3, min(150, k)))
 
 
-def _fit_candidate_distributions(arr: np.ndarray, x_grid: np.ndarray) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+def _fit_candidate_distributions(
+    arr: np.ndarray, x_grid: np.ndarray
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     n = arr.size
     x_min = float(arr.min())
     x_max = float(arr.max())

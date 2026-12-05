@@ -29,9 +29,7 @@ def test_binomial_functions():
     assert math.isclose(core.binom_cdf_range(20, 0.5, 8, 12), 0.7368240356445312, rel_tol=1e-9)
     assert math.isclose(core.binom_atmost(20, 0.5, 12), core.binom_cdf(20, 0.5, 12), rel_tol=1e-9)
     assert math.isclose(core.binom_atleast(20, 0.5, 0), 1.0)
-    assert math.isclose(
-        core.binom_atmost(20, 0.5, 7) + core.binom_atleast(20, 0.5, 8), 1.0, rel_tol=1e-12
-    )
+    assert math.isclose(core.binom_atmost(20, 0.5, 7) + core.binom_atleast(20, 0.5, 8), 1.0, rel_tol=1e-12)
     assert math.isclose(core.binom_between(20, 0.5, 8, 12), core.binom_cdf_range(20, 0.5, 8, 12), rel_tol=1e-9)
 
     with pytest.raises(ValueError):
@@ -45,7 +43,9 @@ def test_poisson_functions():
     assert math.isclose(core.pois_cdf(3.0, 2), sum(core.pois_pmf(3.0, k) for k in range(3)), rel_tol=1e-9)
     assert math.isclose(core.pois_atleast(3.0, 0), 1.0)
     assert math.isclose(core.pois_cdf(3.0, 2) + core.pois_atleast(3.0, 3), 1.0, rel_tol=1e-12)
-    assert math.isclose(core.pois_between(3.0, 1, 3), sum(core.pois_pmf(3.0, k) for k in range(1, 4)), rel_tol=1e-9)
+    assert math.isclose(
+        core.pois_between(3.0, 1, 3), sum(core.pois_pmf(3.0, k) for k in range(1, 4)), rel_tol=1e-9
+    )
 
     with pytest.raises(ValueError):
         core.pois_pmf(0.0, 1)

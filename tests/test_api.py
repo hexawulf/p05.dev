@@ -39,36 +39,52 @@ def test_health_about_and_root():
 
 
 def test_numeric_endpoints():
-    assert math.isclose(client.get("/api/norm/cdf?x=1.96&mu=0&sigma=1").json()["value"], 0.97500210485, rel_tol=1e-6)
+    assert math.isclose(
+        client.get("/api/norm/cdf?x=1.96&mu=0&sigma=1").json()["value"], 0.97500210485, rel_tol=1e-6
+    )
     assert math.isclose(client.get("/api/norm/inv?p=0.975&mu=0&sigma=1").json()["value"], 1.95996398, rel_tol=1e-6)
     assert math.isclose(client.get("/api/norm/pdf?x=0&mu=0&sigma=1").json()["value"], 0.39894228, rel_tol=1e-6)
     assert math.isclose(
-        client.get("/api/norm/interval?lower=-1.96&upper=1.96&mu=0&sigma=1").json()["value"], 0.9500042, rel_tol=1e-5
+        client.get("/api/norm/interval?lower=-1.96&upper=1.96&mu=0&sigma=1").json()["value"],
+        0.9500042,
+        rel_tol=1e-5,
     )
 
     assert math.isclose(client.get("/api/binom/pmf?n=20&p=0.5&k=10").json()["value"], 0.17619705, rel_tol=1e-6)
     assert math.isclose(client.get("/api/binom/cdf?n=20&p=0.5&k=12").json()["value"], 0.868412, rel_tol=1e-5)
-    assert math.isclose(client.get("/api/binom/cdf-range?n=20&p=0.5&kmin=8&kmax=12").json()["value"], 0.736824, rel_tol=1e-5)
+    assert math.isclose(
+        client.get("/api/binom/cdf-range?n=20&p=0.5&kmin=8&kmax=12").json()["value"], 0.736824, rel_tol=1e-5
+    )
     assert math.isclose(client.get("/api/binom/atmost?n=20&p=0.5&k=12").json()["value"], 0.868412, rel_tol=1e-5)
     assert math.isclose(client.get("/api/binom/atleast?n=20&p=0.5&k=8").json()["value"], 0.868412, rel_tol=1e-5)
-    assert math.isclose(client.get("/api/binom/between?n=20&p=0.5&kmin=8&kmax=12").json()["value"], 0.736824, rel_tol=1e-5)
+    assert math.isclose(
+        client.get("/api/binom/between?n=20&p=0.5&kmin=8&kmax=12").json()["value"], 0.736824, rel_tol=1e-5
+    )
 
     assert math.isclose(client.get("/api/pois/pmf?lam=3&k=2").json()["value"], 0.2240418, rel_tol=1e-6)
     assert math.isclose(client.get("/api/pois/cdf?lam=3&k=2").json()["value"], 0.42319008, rel_tol=1e-6)
     assert math.isclose(client.get("/api/pois/atleast?lam=3&k=3").json()["value"], 1.0 - 0.42319008, rel_tol=1e-5)
-    assert math.isclose(client.get("/api/pois/between?lam=3&kmin=1&kmax=3").json()["value"], 12.0 * math.exp(-3.0), rel_tol=1e-9)
+    assert math.isclose(
+        client.get("/api/pois/between?lam=3&kmin=1&kmax=3").json()["value"], 12.0 * math.exp(-3.0), rel_tol=1e-9
+    )
 
     assert math.isclose(client.get("/api/geom/pmf?p=0.3&k=2").json()["value"], 0.147, rel_tol=1e-9)
     assert math.isclose(client.get("/api/geom/cdf?p=0.3&k=2").json()["value"], 0.657, rel_tol=1e-9)
     assert math.isclose(client.get("/api/exp/pdf?lam=0.5&x=2").json()["value"], 0.18393972, rel_tol=1e-6)
     assert math.isclose(client.get("/api/exp/cdf?lam=0.5&x=2").json()["value"], 0.63212056, rel_tol=1e-6)
-    assert math.isclose(client.get("/api/exp/inv?lam=0.5&p=0.5").json()["value"], 2.0 * math.log(2.0), rel_tol=1e-6)
+    assert math.isclose(
+        client.get("/api/exp/inv?lam=0.5&p=0.5").json()["value"], 2.0 * math.log(2.0), rel_tol=1e-6
+    )
     assert math.isclose(client.get("/api/unif/pdf?a=0&b=10&x=4").json()["value"], 0.1, rel_tol=1e-9)
     assert math.isclose(client.get("/api/unif/cdf?a=0&b=10&x=4").json()["value"], 0.4, rel_tol=1e-9)
 
-    assert math.isclose(client.get("/api/clt?mu=50&sigma=10&n=36&lower=48&upper=54").json()["value"], 0.87673279, rel_tol=1e-6)
+    assert math.isclose(
+        client.get("/api/clt?mu=50&sigma=10&n=36&lower=48&upper=54").json()["value"], 0.87673279, rel_tol=1e-6
+    )
     assert math.isclose(client.get("/api/ineq/markov?mean=40&t=240").json()["bound"], 40.0 / 240.0, rel_tol=1e-9)
-    assert math.isclose(client.get("/api/ineq/chebyshev?sigma=2&t=6").json()["inner_bound"], 8.0 / 9.0, rel_tol=1e-9)
+    assert math.isclose(
+        client.get("/api/ineq/chebyshev?sigma=2&t=6").json()["inner_bound"], 8.0 / 9.0, rel_tol=1e-9
+    )
 
 
 def test_joint_endpoint_and_conditionals():
