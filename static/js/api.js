@@ -76,3 +76,24 @@ export function downloadJson(data, filename = "p05-result.json") {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   triggerDownloadBlob(blob, filename);
 }
+
+export function toCsv(rows) {
+  const escapeCell = (val) => {
+    if (val === null || val === undefined) return "";
+    let s = String(val);
+    if (typeof val === "string" && /^[=+\-@\t\r]/.test(s)) {
+      s = `'${s}`;
+    }
+    if (/[",\r\n]/.test(s)) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  };
+  return rows.map((row) => row.map(escapeCell).join(",")).join("\r\n") + "\r\n";
+}
+
+export function downloadCsv(rows, filename = "p05-result.csv") {
+  if (!rows || !rows.length) return;
+  const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
+  triggerDownloadBlob(blob, filename);
+}

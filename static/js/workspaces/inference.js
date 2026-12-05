@@ -1,6 +1,6 @@
 /* Workspace 2: Hypothesis Testing, Confidence Intervals & Power Workbench */
 
-import { apiRequest, downloadBackendPng, downloadJson } from "../api.js";
+import { apiRequest, downloadBackendPng, downloadCsv, downloadJson } from "../api.js";
 import { downloadSvgElement, renderLineCurveChart, renderNullTailChart } from "../chart.js";
 import { appState, escHtml, fmtNum, syncUrlState } from "../state.js";
 
@@ -479,6 +479,18 @@ export function initInference() {
   // Exports
   qs("inf-export-svg").addEventListener("click", () => downloadSvgElement(qs("inf-svg"), `p05-${appState.inferenceSub}.svg`));
   qs("inf-export-png").addEventListener("click", () => downloadBackendPng(_lastExport, `p05-${appState.inferenceSub}.png`));
+  qs("inf-export-csv").addEventListener("click", () => {
+    if (!_lastData) return;
+    let rows = [];
+    if (appState.inferenceSub === "power") {
+      rows = [["n_per_group", "power"], ..._lastData.power_vs_n.map((pt) => [pt.n, pt.power])];
+    } else if (appState.inferenceSub === "anova") {
+      rows = [["source", "ss", "df", "ms", "f", "p_value"], ..._lastData.table.map((r) => [r.source, r.ss, r.df, r.ms, r.f, r.p_value])];
+    } else {
+      rows = [["metric", "value"], ...Object.entries(_lastData).filter(([, v]) => typeof v !== "object" || v === null)];
+    }
+    downloadCsv(rows, `p05-${appState.inferenceSub}.csv`);
+  });
   qs("inf-export-json").addEventListener("click", () => downloadJson(_lastData, `p05-${appState.inferenceSub}.json`));
 
   switchInferenceSub(appState.inferenceSub);
