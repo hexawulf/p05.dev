@@ -51,6 +51,9 @@ jobs:
       - name: Lint (ruff)
         working-directory: app-src
         run: ruff check .
+      - name: Format check (ruff format --check)
+        working-directory: app-src
+        run: ruff format --check .
       - name: Tests (pytest, real stats_helper)
         working-directory: app-src
         run: pytest
