@@ -149,10 +149,16 @@ def _bad(exc: Exception) -> None:
 
 
 def _parse_joint_pairs(pairs: str) -> dict[tuple[float, float], float]:
+    if len(pairs) > 16_384:
+        raise ValueError("pairs parameter exceeds maximum length (16384 chars)")
     items = [t.strip() for t in pairs.strip().split(";") if t.strip()]
     if not items:
         raise ValueError("pairs must contain at least one x,y,p triple")
+    if len(items) > 400:
+        raise ValueError("pairs must contain at most 400 x,y,p triples")
     joint: dict[tuple[float, float], float] = {}
+    xs_seen: set[float] = set()
+    ys_seen: set[float] = set()
     total = 0.0
     for item in items:
         parts = [part.strip() for part in item.split(",")]
@@ -163,6 +169,10 @@ def _parse_joint_pairs(pairs: str) -> dict[tuple[float, float], float]:
             raise ValueError("x, y, and p must be finite numbers")
         if p < 0.0:
             raise ValueError("probabilities must be >= 0")
+        xs_seen.add(x)
+        ys_seen.add(y)
+        if len(xs_seen) > 20 or len(ys_seen) > 20:
+            raise ValueError("joint distribution supports at most 20 distinct X and 20 distinct Y values")
         joint[(x, y)] = joint.get((x, y), 0.0) + p
         total += p
     if abs(total - 1.0) > 1e-10:
