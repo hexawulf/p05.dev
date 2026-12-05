@@ -1,5 +1,5 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
-numpy>=2.0
+fastapi>=0.165.0
+uvicorn[standard]>=0.54.0
+numpy>=2.5.5
 scipy>=1.14
-matplotlib>=3.9
+matplotlib>=3.11.2
