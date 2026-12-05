@@ -4,13 +4,17 @@ Self-hosted interactive probability & statistics workbench built with FastAPI, S
 
 Repository: [github.com/hexawulf/p05.dev](https://github.com/hexawulf/p05.dev) · Author: Erling Wulf Weinreich ([0xWulf](https://0xwulf.dev)) · `dev@0xwulf.dev`
 
-## Highlights (`v1.0.0`)
+## Try It Online
+
+Open **[https://p05.dev](https://p05.dev)** — no login, no account, no cookies, and zero external runtime CDNs.
+
+## Highlights (`v1.1.0`)
 
 - **Workspace 1 — Distribution Explorer & Comparator:** 14 distributions (9 continuous: Normal, Student's *t*, $\chi^2$, *F*, Exponential, Uniform, Gamma, Beta, Log-Normal; 5 discrete: Binomial, Poisson, 0-indexed Geometric, Negative Binomial, Hypergeometric). Features draggable bound handles directly on the SVG chart, two-way inverse quantile snapping, up to 3 overlaid comparison curves, PDF/CDF toggle, and exact moments/entropy powered by `scipy.stats` survival functions (`sf` / `isf`) to avoid tail cancellation.
 - **Workspace 2 — Hypothesis Testing, CIs & Power:** 1/2-sample *z*, Student's *t*, and Welch's *t* (raw or summary stats + Cohen's *d*), 1/2-proportion *z*-tests with Wilson score CIs and lift, sample size & statistical power solver (Power vs. *n* and Power vs. MDE curves), $\chi^2$ Goodness-of-Fit & interactive $R \times C$ Contingency Table (Cramér's *V* & adjusted standardized residuals), and One-Way ANOVA ($\eta^2$, $\omega^2$).
 - **Workspace 3 — Empirical Data & MLE Fitter:** Paste raw numbers or load sample datasets for full descriptive stats, $1.5 \times \text{IQR}$ outlier flags, Histogram (Freedman–Diaconis / Sturges / Scott / manual) + Gaussian KDE, MLE distribution fitting ranked by AIC & Kolmogorov–Smirnov tests, and interactive Q-Q plots.
 - **Workspace 4 — CLT & Discrete Joint Matrix:** Live Central Limit Theorem sampling simulator across 6 source populations (`n = 1..200`, `N = 100..50,000`) and an editable discrete $(X, Y)$ joint probability table with auto-normalize, SVG heatmap, marginal bar charts, conditionals, mutual information, Cov, and Corr.
-- **Standalone-Domain Polish:** URL state persistence (`Copy Share Link`), live Python (`scipy.stats`) / R / LaTeX / `curl` snippet drawer, lossless `.svg` + 2× Retina `.png` + `.json` exports, keyboard shortcuts (`1`–`4`, `/`, `d`, `c`, `r`, `?`), 0xWulf Canonical Teal light/dark themes, and strict `Content-Security-Policy: default-src 'self'`.
+- **Standalone-Domain Polish:** URL state persistence (`Copy Share Link`, including CLT & Joint Matrix), live Python (`scipy.stats`) / R / LaTeX / `curl` snippet drawer, lossless `.svg` + 2× Retina `.png` + formula-safe `.csv` + `.json` exports, keyboard shortcuts (`1`–`4`, `/`, `d`, `c`, `r`, `?`), 0xWulf Canonical Teal light/dark themes, and strict `Content-Security-Policy: default-src 'self'`.
 
 ## Architecture
 
@@ -25,6 +29,7 @@ app/
     ├── distributions.py   # 14-distribution sf/isf engine & catalog
     ├── inference.py       # Means, Proportions, Power, Chi-Squared & ANOVA
     ├── fitting.py         # Descriptives, KDE, MLE AIC/KS fitter & Q-Q coords
+    ├── joint.py           # Vendored discrete JointDist (merged from hexawulf/probplots)
     ├── simulators.py      # CLT simulator & Joint (X, Y) matrix analyzer
     └── export_png.py      # Thread-safe 2x Retina Matplotlib PNG exporter
 static/
@@ -59,15 +64,39 @@ Every v1 endpoint (`/api/norm/*`, `/api/binom/*`, `/api/pois/*`, `/api/geom/*`, 
 
 ## Local Development & Testing
 
+Dependencies are hash-locked in `requirements.lock` (production) and `requirements-dev.lock` (dev/CI):
+
 ```bash
-bash scripts/install.sh
-.venv/bin/pip install --upgrade-strategy only-if-needed -r requirements-dev.txt
-bash scripts/run-dev.sh   # binds 127.0.0.1:5009
+bash scripts/install.sh                                          # creates .venv from requirements.lock (--require-hashes)
+.venv/bin/pip install --require-hashes -r requirements-dev.lock  # add dev + Playwright test tooling
+bash scripts/run-dev.sh                                          # binds 127.0.0.1:5009
 ```
 
-Run lint and full verification suite:
+To regenerate lock files after editing `requirements.txt` or `requirements-dev.txt` (e.g., on a Dependabot PR):
 
 ```bash
-.venv/bin/ruff check app tests
-.venv/bin/pytest -v
+uv pip compile --generate-hashes --universal --python-version 3.14 --no-header -o requirements.lock requirements.txt
+uv pip compile --generate-hashes --universal --python-version 3.14 --no-header -o requirements-dev.lock requirements.txt requirements-dev.txt
+```
+
+Run lint, format check, unit/API/golden tests, and Playwright E2E:
+
+```bash
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/pytest --ignore=tests/e2e -v
+.venv/bin/pytest tests/e2e -v
+```
+
+## Verify a Release
+
+Every `v*` tag release publishes a source tarball, a CycloneDX 1.5 SBOM (`*-sbom.cdx.json`), `SHA256SUMS`, and GitHub build-provenance attestations:
+
+```bash
+# 1. Verify SHA-256 checksums
+sha256sum -c SHA256SUMS
+
+# 2. Verify GitHub build provenance attestation
+gh attestation verify p05-dev-v1.1.0.tar.gz --repo hexawulf/p05.dev
+gh attestation verify p05-dev-v1.1.0-sbom.cdx.json --repo hexawulf/p05.dev
 ```

@@ -53,7 +53,7 @@ from .plotting import (
 )
 from .stats.joint import compute_joint_stats
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = REPO_ROOT / "static"
 INDEX_HTML = STATIC_DIR / "index.html"
