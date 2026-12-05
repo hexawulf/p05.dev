@@ -15,9 +15,9 @@ def test_csv_export_download_explorer_and_joint(browser: Browser, live_server: s
             page.click("#exp-export-csv")
         dl = dl_info.value
         assert dl.suggested_filename.endswith(".csv")
-        csv_text = dl.path().read_text(encoding="utf-8")
-        assert csv_text.startswith("x,density,cdf\r\n")
-        assert len(csv_text.splitlines()) > 50
+        csv_bytes = dl.path().read_bytes()
+        assert csv_bytes.startswith(b"x,density,cdf\r\n")
+        assert len(csv_bytes.decode("utf-8").splitlines()) > 50
 
         # Joint matrix CSV export
         page.click("#tab-simulators")
