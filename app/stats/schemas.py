@@ -362,3 +362,53 @@ class PngExportRequest(StrictRequestModel):
     xlabel: str = Field(default="x", max_length=80)
     ylabel: str = Field(default="f(x)", max_length=80)
     payload: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _check_payload_bounds(self) -> "PngExportRequest":
+        p = self.payload
+        if not isinstance(p, dict):
+            raise ValueError("payload must be an object")
+
+        def _chk_seq(seq: Any, name: str, limit: int) -> None:
+            if not isinstance(seq, list):
+                raise ValueError(f"{name} must be a list")
+            if len(seq) > limit:
+                raise ValueError(f"{name} exceeds max length {limit}")
+
+        if "curves" in p:
+            _chk_seq(p["curves"], "curves", 10)
+            for idx, c in enumerate(p["curves"]):
+                if not isinstance(c, dict):
+                    raise ValueError(f"curves[{idx}] must be an object")
+                if "x" in c:
+                    _chk_seq(c["x"], f"curves[{idx}].x", 2000)
+                if "y" in c:
+                    _chk_seq(c["y"], f"curves[{idx}].y", 2000)
+        if "shade" in p:
+            _chk_seq(p["shade"], "shade", 10)
+            for idx, poly in enumerate(p["shade"]):
+                if not isinstance(poly, dict):
+                    raise ValueError(f"shade[{idx}] must be an object")
+                if "x" in poly:
+                    _chk_seq(poly["x"], f"shade[{idx}].x", 2000)
+                if "y" in poly:
+                    _chk_seq(poly["y"], f"shade[{idx}].y", 2000)
+        if "markers" in p:
+            _chk_seq(p["markers"], "markers", 20)
+        if "edges" in p:
+            _chk_seq(p["edges"], "edges", 500)
+        if "densities" in p:
+            _chk_seq(p["densities"], "densities", 500)
+        if "x" in p:
+            _chk_seq(p["x"], "x", 2000)
+        if "y" in p:
+            _chk_seq(p["y"], "y", 2000)
+        if "matrix" in p:
+            _chk_seq(p["matrix"], "matrix", 20)
+            for r_idx, row in enumerate(p["matrix"]):
+                _chk_seq(row, f"matrix[{r_idx}]", 20)
+        if "x_values" in p:
+            _chk_seq(p["x_values"], "x_values", 20)
+        if "y_values" in p:
+            _chk_seq(p["y_values"], "y_values", 20)
+        return self
