@@ -19,9 +19,7 @@ from .schemas import (
 )
 
 
-def _pvalue_and_crit(
-    dist: Any, stat: float, alternative: str, alpha: float
-) -> tuple[float, list[float], str]:
+def _pvalue_and_crit(dist: Any, stat: float, alternative: str, alpha: float) -> tuple[float, list[float], str]:
     """Compute exact sf-based p-value and critical value(s) without 1 - cdf cancellation."""
     if alternative == "two-sided":
         p_val = min(1.0, 2.0 * float(dist.sf(abs(stat))))
@@ -407,7 +405,11 @@ def run_chisq_test(req: ChiSqTestRequest) -> dict[str, Any]:
             if np.any(exp_raw <= 0.0):
                 raise ValueError("All expected counts/proportions must be > 0")
             # Accept probabilities summing to 1 or expected counts summing to total
-            exp = exp_raw * total if abs(float(exp_raw.sum()) - 1.0) <= 1e-6 else exp_raw * (total / float(exp_raw.sum()))
+            exp = (
+                exp_raw * total
+                if abs(float(exp_raw.sum()) - 1.0) <= 1e-6
+                else exp_raw * (total / float(exp_raw.sum()))
+            )
         else:
             exp = np.full_like(obs, total / float(obs.size))
 

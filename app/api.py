@@ -62,10 +62,22 @@ INDEX_HTML = STATIC_DIR / "index.html"
 ThemeName = Literal["light", "dark"]
 
 OPENAPI_TAGS = [
-    {"name": "v2 Distributions", "description": "14 continuous & discrete distributions, sf/isf tails, quantiles & overlays."},
-    {"name": "v2 Hypothesis Tests", "description": "z/t/Welch means, Wilson proportions, power/sample size, chi-squared & ANOVA."},
-    {"name": "v2 Data & Fitting", "description": "Empirical descriptives, Hist+KDE, MLE fitting (AIC/KS) & Q-Q plots."},
-    {"name": "v2 Simulators", "description": "CLT sampling distribution lab & discrete joint (X, Y) matrix analyzer."},
+    {
+        "name": "v2 Distributions",
+        "description": "14 continuous & discrete distributions, sf/isf tails, quantiles & overlays.",
+    },
+    {
+        "name": "v2 Hypothesis Tests",
+        "description": "z/t/Welch means, Wilson proportions, power/sample size, chi-squared & ANOVA.",
+    },
+    {
+        "name": "v2 Data & Fitting",
+        "description": "Empirical descriptives, Hist+KDE, MLE fitting (AIC/KS) & Q-Q plots.",
+    },
+    {
+        "name": "v2 Simulators",
+        "description": "CLT sampling distribution lab & discrete joint (X, Y) matrix analyzer.",
+    },
     {"name": "v1 Legacy", "description": "100% backwards-compatible probplots v1 /api/* & /plot/* routes."},
     {"name": "System", "description": "Health, metadata, UI shell & high-res PNG export."},
 ]
@@ -473,9 +485,7 @@ def http_plot_normal(
     theme: ThemeName = "light",
 ):
     try:
-        return _png_response(
-            plot_normal_pdf(mu, sigma, shade_low=shade_low, shade_high=shade_high, theme=theme)
-        )
+        return _png_response(plot_normal_pdf(mu, sigma, shade_low=shade_low, shade_high=shade_high, theme=theme))
     except ValueError as exc:
         _bad(exc)
 
@@ -491,9 +501,7 @@ def http_plot_sim_pois(n: int = 50000, lam: float = 3.0, bins: int = 50, theme: 
 
 @app.get("/plot/sim/binom", tags=["v1 Legacy"])
 @app.get("/plot/png/binomial_sim", tags=["v1 Legacy"])
-def http_plot_sim_binom(
-    n: int = 50000, N: int = 20, p: float = 0.3, bins: int = 50, theme: ThemeName = "light"
-):
+def http_plot_sim_binom(n: int = 50000, N: int = 20, p: float = 0.3, bins: int = 50, theme: ThemeName = "light"):
     try:
         return _png_response(plot_sim_binom(n, N, p, bins=bins, theme=theme))
     except ValueError as exc:

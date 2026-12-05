@@ -70,9 +70,7 @@ def test_means_tests_raw_matches_summary_and_scipy():
 
 
 def test_proportions_and_wilson_ci():
-    res = run_proportions_test(
-        ProportionsTestRequest(test_type="two_prop", x1=120, n1=1000, x2=160, n2=1000)
-    )
+    res = run_proportions_test(ProportionsTestRequest(test_type="two_prop", x1=120, n1=1000, x2=160, n2=1000))
     assert math.isclose(res["p1"], 0.12, rel_tol=1e-12)
     assert math.isclose(res["p2"], 0.16, rel_tol=1e-12)
     assert math.isclose(res["lift_abs"], 0.04, rel_tol=1e-12)

@@ -164,12 +164,30 @@ def plot_sim_poisson(
     fig, ax, pal = _new_figure((w / 140, h / 140), theme)
     if max_k <= 60:
         edges = np.arange(-0.5, max_k + 1.5, 1.0)
-        ax.hist(data, bins=edges, density=True, color=pal["hist_fill"], edgecolor=pal["hist_edge"], alpha=0.8, label="Simulated")
+        ax.hist(
+            data,
+            bins=edges,
+            density=True,
+            color=pal["hist_fill"],
+            edgecolor=pal["hist_edge"],
+            alpha=0.8,
+            label="Simulated",
+        )
     else:
-        ax.hist(data, bins=bins, density=True, color=pal["hist_fill"], edgecolor=pal["hist_edge"], alpha=0.8, label="Simulated")
+        ax.hist(
+            data,
+            bins=bins,
+            density=True,
+            color=pal["hist_fill"],
+            edgecolor=pal["hist_edge"],
+            alpha=0.8,
+            label="Simulated",
+        )
 
     xs = np.arange(0, max_k + 1)
-    ax.plot(xs, stats.poisson.pmf(xs, lam), "o-", linewidth=2.0, markersize=4, color=pal["accent"], label="Exact PMF")
+    ax.plot(
+        xs, stats.poisson.pmf(xs, lam), "o-", linewidth=2.0, markersize=4, color=pal["accent"], label="Exact PMF"
+    )
     ax.set_title(f"Poisson(λ={lam:g}) simulation (n={n:,})")
     ax.set_xlabel("k")
     ax.set_ylabel("Probability / Density")
@@ -197,12 +215,30 @@ def plot_sim_binom(
     fig, ax, pal = _new_figure((w / 140, h / 140), theme)
     if N <= 60:
         edges = np.arange(-0.5, N + 1.5, 1.0)
-        ax.hist(data, bins=edges, density=True, color=pal["hist_fill"], edgecolor=pal["hist_edge"], alpha=0.8, label="Simulated")
+        ax.hist(
+            data,
+            bins=edges,
+            density=True,
+            color=pal["hist_fill"],
+            edgecolor=pal["hist_edge"],
+            alpha=0.8,
+            label="Simulated",
+        )
     else:
-        ax.hist(data, bins=bins, density=True, color=pal["hist_fill"], edgecolor=pal["hist_edge"], alpha=0.8, label="Simulated")
+        ax.hist(
+            data,
+            bins=bins,
+            density=True,
+            color=pal["hist_fill"],
+            edgecolor=pal["hist_edge"],
+            alpha=0.8,
+            label="Simulated",
+        )
 
     xs = np.arange(0, N + 1)
-    ax.plot(xs, stats.binom.pmf(xs, N, p), "o-", linewidth=2.0, markersize=4, color=pal["accent"], label="Exact PMF")
+    ax.plot(
+        xs, stats.binom.pmf(xs, N, p), "o-", linewidth=2.0, markersize=4, color=pal["accent"], label="Exact PMF"
+    )
     ax.set_title(f"Binomial(N={N}, p={p:g}) simulation (n={n:,})")
     ax.set_xlabel("k")
     ax.set_ylabel("Probability / Density")
@@ -230,7 +266,11 @@ def _plot_discrete_bars(
                 colors.append(pal["accent"])
             elif highlight_k is not None and int(k) == highlight_k:
                 colors.append(pal["accent"])
-            elif highlight_min is not None and highlight_max is not None and highlight_min <= int(k) <= highlight_max:
+            elif (
+                highlight_min is not None
+                and highlight_max is not None
+                and highlight_min <= int(k) <= highlight_max
+            ):
                 colors.append(pal["accent"])
             else:
                 colors.append(pal["bar_muted"])
@@ -386,7 +426,9 @@ def plot_heat_joint(pairs: dict[tuple[float, float], float], theme: str = "light
                     txt_col = "#0f172a" if val >= mid else "#f8fafc"
                 else:
                     txt_col = "#ffffff" if val >= mid else "#0f172a"
-                ax.text(xi, yi, f"{val:.4g}", ha="center", va="center", color=txt_col, fontsize=10, fontweight="bold")
+                ax.text(
+                    xi, yi, f"{val:.4g}", ha="center", va="center", color=txt_col, fontsize=10, fontweight="bold"
+                )
 
     cbar = fig.colorbar(im, ax=ax, shrink=0.85, label="p(x, y)")
     cbar.ax.yaxis.label.set_color(pal["muted"])
