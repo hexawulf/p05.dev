@@ -1,0 +1,928 @@
+{
+  "json_routes": [
+    {
+      "body": {
+        "status": "ok"
+      },
+      "content_type": "application/json",
+      "id": "healthz",
+      "status": 200,
+      "url": "/healthz"
+    },
+    {
+      "body": {
+        "app": "p05.dev",
+        "base_url": "http://testserver",
+        "bind": "127.0.0.1:5009",
+        "legacy_app": "probplots-web",
+        "repo": "https://github.com/hexawulf/p05.dev",
+        "version": "1.0.0"
+      },
+      "content_type": "application/json",
+      "id": "about",
+      "status": 200,
+      "url": "/about"
+    },
+    {
+      "body": {
+        "value": 0.3989422804014327
+      },
+      "content_type": "application/json",
+      "id": "norm_pdf_std0",
+      "status": 200,
+      "url": "/api/norm/pdf?x=0&mu=0&sigma=1"
+    },
+    {
+      "body": {
+        "value": 0.09678828980765734
+      },
+      "content_type": "application/json",
+      "id": "norm_pdf_shifted",
+      "status": 200,
+      "url": "/api/norm/pdf?x=12.5&mu=10&sigma=2.5"
+    },
+    {
+      "body": {
+        "value": 0.9750021048517795
+      },
+      "content_type": "application/json",
+      "id": "norm_cdf_196",
+      "status": 200,
+      "url": "/api/norm/cdf?x=1.96&mu=0&sigma=1"
+    },
+    {
+      "body": {
+        "value": 0.006209665325776134
+      },
+      "content_type": "application/json",
+      "id": "norm_cdf_neg",
+      "status": 200,
+      "url": "/api/norm/cdf?x=-2.5&mu=0&sigma=1"
+    },
+    {
+      "body": {
+        "value": 0.8413447460685429
+      },
+      "content_type": "application/json",
+      "id": "norm_cdf_shifted",
+      "status": 200,
+      "url": "/api/norm/cdf?x=115&mu=100&sigma=15"
+    },
+    {
+      "body": {
+        "value": 0.950004209703559
+      },
+      "content_type": "application/json",
+      "id": "norm_interval_95",
+      "status": 200,
+      "url": "/api/norm/interval?lower=-1.96&upper=1.96&mu=0&sigma=1"
+    },
+    {
+      "body": {
+        "value": 0.8185946141203637
+      },
+      "content_type": "application/json",
+      "id": "norm_interval_swapped",
+      "status": 200,
+      "url": "/api/norm/interval?lower=2&upper=-1&mu=0&sigma=1"
+    },
+    {
+      "body": {
+        "value": 1.959963984540054
+      },
+      "content_type": "application/json",
+      "id": "norm_inv_975",
+      "status": 200,
+      "url": "/api/norm/inv?p=0.975&mu=0&sigma=1"
+    },
+    {
+      "body": {
+        "value": 119.22327348316901
+      },
+      "content_type": "application/json",
+      "id": "norm_inv_shifted",
+      "status": 200,
+      "url": "/api/norm/inv?p=0.9&mu=100&sigma=15"
+    },
+    {
+      "body": {
+        "value": 0.17619705200195307
+      },
+      "content_type": "application/json",
+      "id": "binom_pmf_mid",
+      "status": 200,
+      "url": "/api/binom/pmf?n=20&p=0.5&k=10"
+    },
+    {
+      "body": {
+        "value": 0.25013889531904004
+      },
+      "content_type": "application/json",
+      "id": "binom_pmf_skew",
+      "status": 200,
+      "url": "/api/binom/pmf?n=15&p=0.2&k=3"
+    },
+    {
+      "body": {
+        "value": 0.8684120178222656
+      },
+      "content_type": "application/json",
+      "id": "binom_cdf_mid",
+      "status": 200,
+      "url": "/api/binom/cdf?n=20&p=0.5&k=12"
+    },
+    {
+      "body": {
+        "value": 0.028247524900000005
+      },
+      "content_type": "application/json",
+      "id": "binom_cdf_zero",
+      "status": 200,
+      "url": "/api/binom/cdf?n=10&p=0.3&k=0"
+    },
+    {
+      "body": {
+        "value": 0.7368240356445312
+      },
+      "content_type": "application/json",
+      "id": "binom_cdf_range_1",
+      "status": 200,
+      "url": "/api/binom/cdf-range?n=20&p=0.5&kmin=8&kmax=12"
+    },
+    {
+      "body": {
+        "value": 0.3822806015999999
+      },
+      "content_type": "application/json",
+      "id": "binom_cdf_range_zero",
+      "status": 200,
+      "url": "/api/binom/cdf-range?n=10&p=0.4&kmin=0&kmax=3"
+    },
+    {
+      "body": {
+        "value": 0.8684120178222656
+      },
+      "content_type": "application/json",
+      "id": "binom_atmost_1",
+      "status": 200,
+      "url": "/api/binom/atmost?n=20&p=0.5&k=12"
+    },
+    {
+      "body": {
+        "value": 1.0
+      },
+      "content_type": "application/json",
+      "id": "binom_atmost_gt_n",
+      "status": 200,
+      "url": "/api/binom/atmost?n=5&p=0.5&k=8"
+    },
+    {
+      "body": {
+        "value": 0.8684120178222656
+      },
+      "content_type": "application/json",
+      "id": "binom_atleast_1",
+      "status": 200,
+      "url": "/api/binom/atleast?n=20&p=0.5&k=8"
+    },
+    {
+      "body": {
+        "value": 1.0
+      },
+      "content_type": "application/json",
+      "id": "binom_atleast_zero",
+      "status": 200,
+      "url": "/api/binom/atleast?n=10&p=0.3&k=0"
+    },
+    {
+      "body": {
+        "value": 0.7368240356445312
+      },
+      "content_type": "application/json",
+      "id": "binom_between_1",
+      "status": 200,
+      "url": "/api/binom/between?n=20&p=0.5&kmin=8&kmax=12"
+    },
+    {
+      "body": {
+        "value": 0.5255928039550781
+      },
+      "content_type": "application/json",
+      "id": "binom_between_zero",
+      "status": 200,
+      "url": "/api/binom/between?n=10&p=0.25&kmin=0&kmax=2"
+    },
+    {
+      "body": {
+        "value": 0.22404180765538775
+      },
+      "content_type": "application/json",
+      "id": "pois_pmf_1",
+      "status": 200,
+      "url": "/api/pois/pmf?lam=3&k=2"
+    },
+    {
+      "body": {
+        "value": 0.011108996538242306
+      },
+      "content_type": "application/json",
+      "id": "pois_pmf_0",
+      "status": 200,
+      "url": "/api/pois/pmf?lam=4.5&k=0"
+    },
+    {
+      "body": {
+        "value": 0.4231900811268435
+      },
+      "content_type": "application/json",
+      "id": "pois_cdf_1",
+      "status": 200,
+      "url": "/api/pois/cdf?lam=3&k=2"
+    },
+    {
+      "body": {
+        "value": 0.7915564763948744
+      },
+      "content_type": "application/json",
+      "id": "pois_cdf_hi",
+      "status": 200,
+      "url": "/api/pois/cdf?lam=10&k=12"
+    },
+    {
+      "body": {
+        "value": 0.5768099188731565
+      },
+      "content_type": "application/json",
+      "id": "pois_atleast_1",
+      "status": 200,
+      "url": "/api/pois/atleast?lam=3&k=3"
+    },
+    {
+      "body": {
+        "value": 1.0
+      },
+      "content_type": "application/json",
+      "id": "pois_atleast_0",
+      "status": 200,
+      "url": "/api/pois/atleast?lam=3&k=0"
+    },
+    {
+      "body": {
+        "value": 0.5974448204143673
+      },
+      "content_type": "application/json",
+      "id": "pois_between_1",
+      "status": 200,
+      "url": "/api/pois/between?lam=3&kmin=1&kmax=3"
+    },
+    {
+      "body": {
+        "value": 0.8911780189141513
+      },
+      "content_type": "application/json",
+      "id": "pois_between_0",
+      "status": 200,
+      "url": "/api/pois/between?lam=2.5&kmin=0&kmax=4"
+    },
+    {
+      "body": {
+        "value": 0.3
+      },
+      "content_type": "application/json",
+      "id": "geom_pmf_0",
+      "status": 200,
+      "url": "/api/geom/pmf?p=0.3&k=0"
+    },
+    {
+      "body": {
+        "value": 0.14699999999999996
+      },
+      "content_type": "application/json",
+      "id": "geom_pmf_2",
+      "status": 200,
+      "url": "/api/geom/pmf?p=0.3&k=2"
+    },
+    {
+      "body": {
+        "value": 0.30000000000000004
+      },
+      "content_type": "application/json",
+      "id": "geom_cdf_0",
+      "status": 200,
+      "url": "/api/geom/cdf?p=0.3&k=0"
+    },
+    {
+      "body": {
+        "value": 0.657
+      },
+      "content_type": "application/json",
+      "id": "geom_cdf_2",
+      "status": 200,
+      "url": "/api/geom/cdf?p=0.3&k=2"
+    },
+    {
+      "body": {
+        "value": 0.18393972058572117
+      },
+      "content_type": "application/json",
+      "id": "exp_pdf_1",
+      "status": 200,
+      "url": "/api/exp/pdf?lam=0.5&x=2"
+    },
+    {
+      "body": {
+        "value": 1.5
+      },
+      "content_type": "application/json",
+      "id": "exp_pdf_0",
+      "status": 200,
+      "url": "/api/exp/pdf?lam=1.5&x=0"
+    },
+    {
+      "body": {
+        "value": 0.6321205588285577
+      },
+      "content_type": "application/json",
+      "id": "exp_cdf_1",
+      "status": 200,
+      "url": "/api/exp/cdf?lam=0.5&x=2"
+    },
+    {
+      "body": {
+        "value": 0.0
+      },
+      "content_type": "application/json",
+      "id": "exp_cdf_0",
+      "status": 200,
+      "url": "/api/exp/cdf?lam=2.0&x=0"
+    },
+    {
+      "body": {
+        "value": 1.3862943611198906
+      },
+      "content_type": "application/json",
+      "id": "exp_inv_half",
+      "status": 200,
+      "url": "/api/exp/inv?lam=0.5&p=0.5"
+    },
+    {
+      "body": {
+        "value": 2.4964435612949916
+      },
+      "content_type": "application/json",
+      "id": "exp_inv_95",
+      "status": 200,
+      "url": "/api/exp/inv?lam=1.2&p=0.95"
+    },
+    {
+      "body": {
+        "value": 0.1
+      },
+      "content_type": "application/json",
+      "id": "unif_pdf_in",
+      "status": 200,
+      "url": "/api/unif/pdf?a=0&b=10&x=4"
+    },
+    {
+      "body": {
+        "value": 0.0
+      },
+      "content_type": "application/json",
+      "id": "unif_pdf_out",
+      "status": 200,
+      "url": "/api/unif/pdf?a=0&b=10&x=12"
+    },
+    {
+      "body": {
+        "value": 0.4
+      },
+      "content_type": "application/json",
+      "id": "unif_cdf_in",
+      "status": 200,
+      "url": "/api/unif/cdf?a=0&b=10&x=4"
+    },
+    {
+      "body": {
+        "value": 0.0
+      },
+      "content_type": "application/json",
+      "id": "unif_cdf_lo",
+      "status": 200,
+      "url": "/api/unif/cdf?a=2&b=8&x=1"
+    },
+    {
+      "body": {
+        "value": 1.0
+      },
+      "content_type": "application/json",
+      "id": "unif_cdf_hi",
+      "status": 200,
+      "url": "/api/unif/cdf?a=2&b=8&x=9"
+    },
+    {
+      "body": {
+        "value": 0.8767327938536956
+      },
+      "content_type": "application/json",
+      "id": "clt_1",
+      "status": 200,
+      "url": "/api/clt?mu=50&sigma=10&n=36&lower=48&upper=54"
+    },
+    {
+      "body": {
+        "value": 0.9544997361036416
+      },
+      "content_type": "application/json",
+      "id": "clt_swapped",
+      "status": 200,
+      "url": "/api/clt?mu=100&sigma=15&n=25&lower=106&upper=94"
+    },
+    {
+      "body": {
+        "bound": 0.16666666666666666,
+        "raw_ratio": 0.16666666666666666,
+        "trivial": false
+      },
+      "content_type": "application/json",
+      "id": "markov_1",
+      "status": 200,
+      "url": "/api/ineq/markov?mean=40&t=240"
+    },
+    {
+      "body": {
+        "bound": 1.0,
+        "raw_ratio": 2.0,
+        "trivial": true
+      },
+      "content_type": "application/json",
+      "id": "markov_trivial",
+      "status": 200,
+      "url": "/api/ineq/markov?mean=50&t=25"
+    },
+    {
+      "body": {
+        "inner_bound": 0.8888888888888888,
+        "k_sigmas": 3.0,
+        "outer_bound": 0.1111111111111111,
+        "trivial": false
+      },
+      "content_type": "application/json",
+      "id": "chebyshev_1",
+      "status": 200,
+      "url": "/api/ineq/chebyshev?sigma=2&t=6"
+    },
+    {
+      "body": {
+        "inner_bound": 1.0,
+        "k_sigmas": null,
+        "outer_bound": 0.0,
+        "trivial": false
+      },
+      "content_type": "application/json",
+      "id": "chebyshev_zero_sig",
+      "status": 200,
+      "url": "/api/ineq/chebyshev?sigma=0&t=5"
+    },
+    {
+      "body": {
+        "Corr": -0.08908708063747488,
+        "Cov": -0.020000000000000018,
+        "E": {
+          "EX": 0.7,
+          "EY": 0.6000000000000001
+        },
+        "Var": {
+          "VarX": 0.21000000000000002,
+          "VarY": 0.24
+        },
+        "conditionals": {
+          "X_given_Y": {
+            "0": {
+              "0": 0.25,
+              "1": 0.7499999999999999
+            },
+            "1": {
+              "0": 0.3333333333333333,
+              "1": 0.6666666666666666
+            }
+          },
+          "Y_given_X": {
+            "0": {
+              "0": 0.3333333333333333,
+              "1": 0.6666666666666666
+            },
+            "1": {
+              "0": 0.4285714285714286,
+              "1": 0.5714285714285715
+            }
+          }
+        },
+        "independent": false,
+        "joint": [
+          {
+            "p": 0.1,
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.2,
+            "x": 0.0,
+            "y": 1.0
+          },
+          {
+            "p": 0.3,
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.4,
+            "x": 1.0,
+            "y": 1.0
+          }
+        ],
+        "marginal_X": {
+          "0.0": 0.30000000000000004,
+          "1.0": 0.7
+        },
+        "marginal_Y": {
+          "0.0": 0.4,
+          "1.0": 0.6000000000000001
+        },
+        "support_X": [
+          0.0,
+          1.0
+        ],
+        "support_Y": [
+          0.0,
+          1.0
+        ]
+      },
+      "content_type": "application/json",
+      "id": "joint_dep",
+      "status": 200,
+      "url": "/api/joint?pairs=0,0,0.1;0,1,0.2;1,0,0.3;1,1,0.4"
+    },
+    {
+      "body": {
+        "Corr": 0.0,
+        "Cov": 0.0,
+        "E": {
+          "EX": 0.5,
+          "EY": 0.5
+        },
+        "Var": {
+          "VarX": 0.25,
+          "VarY": 0.25
+        },
+        "conditionals": {
+          "X_given_Y": {
+            "0": {
+              "0": 0.5,
+              "1": 0.5
+            },
+            "1": {
+              "0": 0.5,
+              "1": 0.5
+            }
+          },
+          "Y_given_X": {
+            "0": {
+              "0": 0.5,
+              "1": 0.5
+            },
+            "1": {
+              "0": 0.5,
+              "1": 0.5
+            }
+          }
+        },
+        "independent": true,
+        "joint": [
+          {
+            "p": 0.25,
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.25,
+            "x": 0.0,
+            "y": 1.0
+          },
+          {
+            "p": 0.25,
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.25,
+            "x": 1.0,
+            "y": 1.0
+          }
+        ],
+        "marginal_X": {
+          "0.0": 0.5,
+          "1.0": 0.5
+        },
+        "marginal_Y": {
+          "0.0": 0.5,
+          "1.0": 0.5
+        },
+        "support_X": [
+          0.0,
+          1.0
+        ],
+        "support_Y": [
+          0.0,
+          1.0
+        ]
+      },
+      "content_type": "application/json",
+      "id": "joint_indep",
+      "status": 200,
+      "url": "/api/joint?pairs=0,0,0.25;0,1,0.25;1,0,0.25;1,1,0.25"
+    },
+    {
+      "body": {
+        "Corr": 0.555805099760077,
+        "Cov": 0.22250000000000014,
+        "E": {
+          "EX": 1.0499999999999998,
+          "EY": 0.55
+        },
+        "Var": {
+          "VarX": 0.6475000000000004,
+          "VarY": 0.2475
+        },
+        "conditionals": {
+          "X_given_Y": {
+            "0": {
+              "0": 0.5555555555555556,
+              "1": 0.3333333333333333,
+              "2": 0.11111111111111112
+            },
+            "1": {
+              "0": 0.09090909090909091,
+              "1": 0.36363636363636365,
+              "2": 0.5454545454545454
+            }
+          },
+          "Y_given_X": {
+            "0": {
+              "0": 0.8333333333333334,
+              "1": 0.16666666666666669
+            },
+            "1": {
+              "0": 0.4285714285714286,
+              "1": 0.5714285714285715
+            },
+            "2": {
+              "0": 0.14285714285714288,
+              "1": 0.8571428571428572
+            }
+          }
+        },
+        "independent": false,
+        "joint": [
+          {
+            "p": 0.25,
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.05,
+            "x": 0.0,
+            "y": 1.0
+          },
+          {
+            "p": 0.15,
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.2,
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "p": 0.05,
+            "x": 2.0,
+            "y": 0.0
+          },
+          {
+            "p": 0.3,
+            "x": 2.0,
+            "y": 1.0
+          }
+        ],
+        "marginal_X": {
+          "0.0": 0.3,
+          "1.0": 0.35,
+          "2.0": 0.35
+        },
+        "marginal_Y": {
+          "0.0": 0.45,
+          "1.0": 0.55
+        },
+        "support_X": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "support_Y": [
+          0.0,
+          1.0
+        ]
+      },
+      "content_type": "application/json",
+      "id": "joint_3x2",
+      "status": 200,
+      "url": "/api/joint?pairs=0,0,0.25;0,1,0.05;1,0,0.15;1,1,0.2;2,0,0.05;2,1,0.3"
+    }
+  ],
+  "png_routes": [
+    {
+      "content_type": "image/png",
+      "height": 485,
+      "id": "plot_pdf_normal_light",
+      "status": 200,
+      "url": "/plot/pdf/normal?mu=0&sigma=1&theme=light",
+      "width": 851
+    },
+    {
+      "content_type": "image/png",
+      "height": 485,
+      "id": "plot_png_normal_shade_dark",
+      "status": 200,
+      "url": "/plot/png/normal?mu=0&sigma=1&shade_low=-1.96&shade_high=1.96&theme=dark",
+      "width": 851
+    },
+    {
+      "content_type": "image/png",
+      "height": 485,
+      "id": "plot_sim_poisson_light",
+      "status": 200,
+      "url": "/plot/sim/poisson?n=500&lam=3&bins=20&theme=light",
+      "width": 851
+    },
+    {
+      "content_type": "image/png",
+      "height": 485,
+      "id": "plot_png_poisson_sim_dark",
+      "status": 200,
+      "url": "/plot/png/poisson_sim?n=500&lam=3&bins=20&theme=dark",
+      "width": 857
+    },
+    {
+      "content_type": "image/png",
+      "height": 485,
+      "id": "plot_sim_binom_light",
+      "status": 200,
+      "url": "/plot/sim/binom?n=500&N=20&p=0.5&bins=20&theme=light",
+      "width": 862
+    },
+    {
+      "content_type": "image/png",
+      "height": 485,
+      "id": "plot_png_binomial_sim_dark",
+      "status": 200,
+      "url": "/plot/png/binomial_sim?n=500&N=20&p=0.5&bins=20&theme=dark",
+      "width": 862
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_pmf_poisson_light",
+      "status": 200,
+      "url": "/plot/pmf/poisson?lam=3&highlight_k=2&theme=light",
+      "width": 802
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_poisson_pmf_range_dark",
+      "status": 200,
+      "url": "/plot/png/poisson_pmf?lam=3&highlight_min=1&highlight_max=4&theme=dark",
+      "width": 802
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_poisson_cdf_light",
+      "status": 200,
+      "url": "/plot/png/poisson_cdf?lam=3&highlight_k=2&theme=light",
+      "width": 791
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_pmf_binom_light",
+      "status": 200,
+      "url": "/plot/pmf/binom?n=20&p=0.5&highlight_k=10&theme=light",
+      "width": 813
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_binomial_pmf_dark",
+      "status": 200,
+      "url": "/plot/png/binomial_pmf?n=20&p=0.5&highlight_min=8&highlight_max=12&theme=dark",
+      "width": 813
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_cdf_binom_light",
+      "status": 200,
+      "url": "/plot/cdf/binom?n=20&p=0.5&highlight_k=12&theme=light",
+      "width": 791
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_binomial_cdf_dark",
+      "status": 200,
+      "url": "/plot/png/binomial_cdf?n=20&p=0.5&theme=dark",
+      "width": 791
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_geometric_pmf_light",
+      "status": 200,
+      "url": "/plot/png/geometric_pmf?p=0.3&kmax=15&highlight_k=2&theme=light",
+      "width": 807
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_geometric_pmf_dark",
+      "status": 200,
+      "url": "/plot/png/geometric_pmf?p=0.4&kmax=10&theme=dark",
+      "width": 802
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_exponential_pdf_light",
+      "status": 200,
+      "url": "/plot/png/exponential_pdf?lam=0.5&highlight_x=2&theme=light",
+      "width": 791
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_exponential_cdf_dark",
+      "status": 200,
+      "url": "/plot/png/exponential_cdf?lam=0.5&highlight_x=2&theme=dark",
+      "width": 791
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_uniform_pdf_light",
+      "status": 200,
+      "url": "/plot/png/uniform_pdf?a=0&b=10&highlight_x=4&theme=light",
+      "width": 802
+    },
+    {
+      "content_type": "image/png",
+      "height": 471,
+      "id": "plot_png_uniform_cdf_dark",
+      "status": 200,
+      "url": "/plot/png/uniform_cdf?a=0&b=10&highlight_x=4&theme=dark",
+      "width": 791
+    },
+    {
+      "content_type": "image/png",
+      "height": 496,
+      "id": "plot_clt_light",
+      "status": 200,
+      "url": "/plot/clt?mu=50&sigma=10&n=36&lower=48&upper=54&theme=light",
+      "width": 802
+    },
+    {
+      "content_type": "image/png",
+      "height": 496,
+      "id": "plot_png_clt_dark",
+      "status": 200,
+      "url": "/plot/png/clt?mu=50&sigma=10&n=36&lower=48&upper=54&theme=dark",
+      "width": 802
+    },
+    {
+      "content_type": "image/png",
+      "height": 568,
+      "id": "plot_heat_joint_light",
+      "status": 200,
+      "url": "/plot/heat/joint?pairs=0,0,0.1;0,1,0.2;1,0,0.3;1,1,0.4&theme=light",
+      "width": 672
+    },
+    {
+      "content_type": "image/png",
+      "height": 568,
+      "id": "plot_png_joint_discrete_dark",
+      "status": 200,
+      "url": "/plot/png/joint_discrete?pairs=0,0,0.1;0,1,0.2;1,0,0.3;1,1,0.4&theme=dark",
+      "width": 672
+    }
+  ]
+}
