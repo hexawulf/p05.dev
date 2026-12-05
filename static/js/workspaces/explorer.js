@@ -454,7 +454,7 @@ export function initExplorer(catalog) {
   qs("exp-export-svg").addEventListener("click", () => downloadSvgElement(qs("exp-svg"), `p05-${appState.explorer.dist}.svg`));
   qs("exp-export-png").addEventListener("click", () => downloadBackendPng(_lastExport, `p05-${appState.explorer.dist}.png`));
   qs("exp-export-csv").addEventListener("click", () => {
-    const curve = _lastData?.curves?.[0];
+    const curve = _lastData?.primary;
     if (!curve) return;
     const rows = [["x", "density", "cdf"]];
     for (let i = 0; i < curve.x.length; i += 1) {
