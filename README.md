@@ -4,6 +4,8 @@ Self-hosted interactive probability & statistics workbench built with FastAPI, S
 
 Repository: [github.com/hexawulf/p05.dev](https://github.com/hexawulf/p05.dev) · Author: Erling Wulf Weinreich ([0xWulf](https://0xwulf.dev)) · `dev@0xwulf.dev`
 
+[![CI](https://github.com/hexawulf/p05.dev/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hexawulf/p05.dev/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/hexawulf/p05.dev)](https://github.com/hexawulf/p05.dev/releases/latest) [![Security audit](https://img.shields.io/badge/security%20audit-2026--12--05-teal)](docs/security/SECURITY_AUDIT_2026-12-05.md)
+
 ## Try It Online
 
 Open **[https://p05.dev](https://p05.dev)** — no login, no account, no cookies, and zero external runtime CDNs.
@@ -88,11 +90,24 @@ Run lint, format check, unit/API/golden tests, and Playwright E2E:
 .venv/bin/pytest tests/e2e -v
 ```
 
+## Security & Releases
+
+- **Security audit:** [`docs/security/SECURITY_AUDIT_2026-12-05.md`](docs/security/SECURITY_AUDIT_2026-12-05.md) — 0 Critical/High; all Medium findings fixed with regression tests. Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
+- **Gates on every PR:** `test` (ruff lint + format, pytest incl. 79 golden v1 fixtures), `e2e` (Playwright + axe WCAG 2.1 AA, CSP, 390 px), `audit` (`pip-audit --strict` on the hash lock). All three are required on `main`.
+- **Releases:** pushing a signed `v*` tag runs `.github/workflows/release.yml`, which repeats every gate before it publishes. Notes come from [`CHANGELOG.md`](CHANGELOG.md).
+
+### History
+
+p05.dev started as `probplots-web`, a web front end for the `hexawulf/probplots` course helper. Since `v1.1.0` the helper's `JointDist` lives in `app/stats/joint.py`; the app needs no sibling checkout, and `hexawulf/probplots` is archived.
+
 ## Verify a Release
 
 Every `v*` tag release publishes a source tarball, a CycloneDX 1.5 SBOM (`*-sbom.cdx.json`), `SHA256SUMS`, and GitHub build-provenance attestations:
 
 ```bash
+# 0. Download the release assets
+gh release download v1.1.0 --repo hexawulf/p05.dev
+
 # 1. Verify SHA-256 checksums
 sha256sum -c SHA256SUMS
 
