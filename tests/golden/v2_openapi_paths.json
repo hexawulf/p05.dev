@@ -1,0 +1,16 @@
+{
+  "v2_paths": [
+    "/api/v2/dist/catalog",
+    "/api/v2/dist/evaluate",
+    "/api/v2/dist/quantile",
+    "/api/v2/export/png",
+    "/api/v2/fit/analyze",
+    "/api/v2/inference/anova",
+    "/api/v2/inference/chisq",
+    "/api/v2/inference/means",
+    "/api/v2/inference/power",
+    "/api/v2/inference/proportions",
+    "/api/v2/sim/clt",
+    "/api/v2/sim/joint"
+  ]
+}
