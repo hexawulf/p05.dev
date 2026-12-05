@@ -37,7 +37,14 @@ def test_catalog_completeness_and_hero_preset():
     ("dist_id", "params", "frozen", "region", "a", "b"),
     [
         ("normal", {"mu": 2.5, "sigma": 1.4}, stats.norm(loc=2.5, scale=1.4), "interval", 1.1, 4.2),
-        ("student_t", {"df": 7.0, "mu": 1.0, "sigma": 2.0}, stats.t(df=7.0, loc=1.0, scale=2.0), "two_tailed", -2.5, 4.5),
+        (
+            "student_t",
+            {"df": 7.0, "mu": 1.0, "sigma": 2.0},
+            stats.t(df=7.0, loc=1.0, scale=2.0),
+            "two_tailed",
+            -2.5,
+            4.5,
+        ),
         ("chi2", {"df": 6.0}, stats.chi2(df=6.0), "right", None, 12.591587243743977),
         ("f", {"dfn": 5.0, "dfd": 18.0}, stats.f(dfn=5.0, dfd=18.0), "right", None, 2.772853),
         ("exponential", {"lam": 0.4}, stats.expon(scale=2.5), "left", 3.0, None),
@@ -48,9 +55,7 @@ def test_catalog_completeness_and_hero_preset():
     ],
 )
 def test_continuous_distributions_match_scipy(dist_id, params, frozen, region, a, b):
-    res = evaluate_distribution(
-        DistEvaluateRequest(dist=dist_id, params=params, region=region, a=a, b=b)
-    )
+    res = evaluate_distribution(DistEvaluateRequest(dist=dist_id, params=params, region=region, a=a, b=b))
     mean, var, skew, kurt = frozen.stats(moments="mvsk")
     assert math.isclose(res["summary"]["mean"], float(mean), rel_tol=1e-10, abs_tol=1e-12)
     assert math.isclose(res["summary"]["variance"], float(var), rel_tol=1e-10, abs_tol=1e-12)
@@ -81,9 +86,7 @@ def test_continuous_distributions_match_scipy(dist_id, params, frozen, region, a
     ],
 )
 def test_discrete_distributions_match_scipy(dist_id, params, frozen, region, a, b):
-    res = evaluate_distribution(
-        DistEvaluateRequest(dist=dist_id, params=params, region=region, a=a, b=b)
-    )
+    res = evaluate_distribution(DistEvaluateRequest(dist=dist_id, params=params, region=region, a=a, b=b))
     mean, var, skew, kurt = frozen.stats(moments="mvsk")
     assert math.isclose(res["summary"]["mean"], float(mean), rel_tol=1e-10, abs_tol=1e-12)
     assert math.isclose(res["summary"]["variance"], float(var), rel_tol=1e-10, abs_tol=1e-12)
@@ -137,7 +140,9 @@ def test_extreme_tail_sf_precision_no_cancellation():
 def test_undefined_moments_json_safe():
     # Student's t(df=1) Cauchy has undefined mean/var/skew/kurt; F(2, 2) has undefined mean/var
     res_t = evaluate_distribution(
-        DistEvaluateRequest(dist="student_t", params={"df": 1.0, "mu": 0.0, "sigma": 1.0}, region="two_tailed", a=-12.706, b=12.706)
+        DistEvaluateRequest(
+            dist="student_t", params={"df": 1.0, "mu": 0.0, "sigma": 1.0}, region="two_tailed", a=-12.706, b=12.706
+        )
     )
     assert res_t["summary"]["mean"] is None
     assert res_t["summary"]["variance"] is None

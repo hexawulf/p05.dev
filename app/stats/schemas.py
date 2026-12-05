@@ -327,9 +327,7 @@ class CltSimRequest(StrictRequestModel):
     model_config = ConfigDict(
         extra="forbid",
         json_schema_extra={
-            "examples": [
-                {"population": "exponential", "n": 30, "trials": 5000, "bins": 36, "seed": 42}
-            ]
+            "examples": [{"population": "exponential", "n": 30, "trials": 5000, "bins": 36, "seed": 42}]
         },
     )
 

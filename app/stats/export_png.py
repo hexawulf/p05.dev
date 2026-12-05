@@ -89,8 +89,21 @@ def render_export_png(req: PngExportRequest) -> bytes:
             for yi in range(len(ys)):
                 for xi in range(len(xs)):
                     val = float(disp[yi, xi])
-                    txt_col = ("#0B0C0E" if val >= mid else "#F8FAFC") if req.theme == "dark" else ("#FFFFFF" if val >= mid else "#0F172A")
-                    ax.text(xi, yi, f"{val:.4g}", ha="center", va="center", color=txt_col, fontsize=9.5, fontweight="bold")
+                    txt_col = (
+                        ("#0B0C0E" if val >= mid else "#F8FAFC")
+                        if req.theme == "dark"
+                        else ("#FFFFFF" if val >= mid else "#0F172A")
+                    )
+                    ax.text(
+                        xi,
+                        yi,
+                        f"{val:.4g}",
+                        ha="center",
+                        va="center",
+                        color=txt_col,
+                        fontsize=9.5,
+                        fontweight="bold",
+                    )
         cbar = fig.colorbar(im, ax=ax, shrink=0.86, label="P(X=x, Y=y)")
         cbar.ax.yaxis.label.set_color(pal["muted"])
         cbar.ax.tick_params(colors=pal["muted"], labelsize=8)
@@ -109,7 +122,16 @@ def render_export_png(req: PngExportRequest) -> bytes:
         densities = np.asarray(p.get("densities", []), dtype=float)
         if edges.size >= 2 and densities.size == edges.size - 1:
             widths = np.diff(edges)
-            ax.bar(edges[:-1], densities, width=widths * 0.94, align="edge", color=pal["fill"], alpha=0.25, edgecolor=pal["primary"], linewidth=0.9)
+            ax.bar(
+                edges[:-1],
+                densities,
+                width=widths * 0.94,
+                align="edge",
+                color=pal["fill"],
+                alpha=0.25,
+                edgecolor=pal["primary"],
+                linewidth=0.9,
+            )
         for idx, curve in enumerate(p.get("curves", [])):
             cx = curve.get("x", [])
             cy = curve.get("y", [])
@@ -142,11 +164,19 @@ def render_export_png(req: PngExportRequest) -> bytes:
             else:
                 col = pal["primary"] if idx == 0 else pal["secondary"][(idx - 1) % len(pal["secondary"])]
                 ls = "-" if idx == 0 else ("--" if idx == 1 else ":")
-                ax.plot(cx, cy, color=col, linestyle=ls, linewidth=2.2 if idx == 0 else 1.7, label=curve.get("label"))
+                ax.plot(
+                    cx, cy, color=col, linestyle=ls, linewidth=2.2 if idx == 0 else 1.7, label=curve.get("label")
+                )
         for marker in p.get("markers", []):
             mx = marker.get("x")
             if mx is not None:
-                ax.axvline(float(mx), color=pal["marker"], linestyle="--" if marker.get("dashed", True) else "-", linewidth=1.3, label=marker.get("label"))
+                ax.axvline(
+                    float(mx),
+                    color=pal["marker"],
+                    linestyle="--" if marker.get("dashed", True) else "-",
+                    linewidth=1.3,
+                    label=marker.get("label"),
+                )
         if any(c.get("label") for c in curves) or any(m.get("label") for m in p.get("markers", [])):
             ax.legend(frameon=False, labelcolor=pal["fg"], fontsize=8.5)
         ax.set_ylim(bottom=0)
