@@ -18,6 +18,15 @@ export const appState = {
   drawerLang: "python",
   catalog: null,
   explorer: structuredClone(DEFAULT_EXPLORER),
+  clt: { population: "exponential", n: 30, trials: 5000, bins: 36, seed: 42 },
+  joint: {
+    xValues: [0, 1],
+    yValues: [0, 1],
+    matrix: [
+      [0.1, 0.2],
+      [0.3, 0.4],
+    ],
+  },
   lastResult: null,
   lastExportSpec: null,
   inferenceSub: "means",
@@ -91,6 +100,45 @@ export function readUrlState() {
     if (sim && ["clt", "joint"].includes(sim)) {
       appState.simSub = sim;
     }
+    const rawClt = sp.get("clt");
+    if (rawClt) {
+      const parsed = JSON.parse(rawClt);
+      const validPops = ["uniform", "exponential", "skewed_beta", "bimodal", "bernoulli", "poisson"];
+      if (parsed && typeof parsed === "object") {
+        if (validPops.includes(parsed.population)) appState.clt.population = parsed.population;
+        if (Number.isInteger(parsed.n) && parsed.n >= 1 && parsed.n <= 200) appState.clt.n = parsed.n;
+        if (Number.isInteger(parsed.trials) && parsed.trials >= 100 && parsed.trials <= 50000) appState.clt.trials = parsed.trials;
+        if (Number.isInteger(parsed.bins) && parsed.bins >= 8 && parsed.bins <= 100) appState.clt.bins = parsed.bins;
+        if (parsed.seed === null || (Number.isInteger(parsed.seed) && parsed.seed >= 0)) appState.clt.seed = parsed.seed;
+      }
+    }
+    const rawJx = sp.get("jx");
+    const rawJy = sp.get("jy");
+    const rawJm = sp.get("jm");
+    if (rawJx && rawJy && rawJm) {
+      const jx = JSON.parse(rawJx);
+      const jy = JSON.parse(rawJy);
+      const jm = JSON.parse(rawJm);
+      if (
+        Array.isArray(jx) &&
+        Array.isArray(jy) &&
+        Array.isArray(jm) &&
+        jx.length >= 1 &&
+        jx.length <= 12 &&
+        jy.length >= 1 &&
+        jy.length <= 12 &&
+        jm.length === jx.length &&
+        jx.every((v) => Number.isFinite(Number(v))) &&
+        jy.every((v) => Number.isFinite(Number(v))) &&
+        jm.every((r) => Array.isArray(r) && r.length === jy.length && r.every((v) => Number.isFinite(Number(v)) && Number(v) >= 0))
+      ) {
+        appState.joint = {
+          xValues: jx.map(Number),
+          yValues: jy.map(Number),
+          matrix: jm.map((r) => r.map(Number)),
+        };
+      }
+    }
     const dist = sp.get("dist");
     if (dist) {
       appState.explorer.dist = dist;
@@ -142,6 +190,13 @@ export function syncUrlState() {
       sp.set("inf", appState.inferenceSub);
     } else if (appState.workspace === "simulators") {
       sp.set("sim", appState.simSub);
+      if (appState.simSub === "clt") {
+        sp.set("clt", JSON.stringify(appState.clt));
+      } else {
+        sp.set("jx", JSON.stringify(appState.joint.xValues));
+        sp.set("jy", JSON.stringify(appState.joint.yValues));
+        sp.set("jm", JSON.stringify(appState.joint.matrix));
+      }
     }
     const nextUrl = `${window.location.pathname}?${sp.toString()}`;
     window.history.replaceState(null, "", nextUrl);
