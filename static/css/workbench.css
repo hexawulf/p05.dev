@@ -104,11 +104,16 @@ pre,
 
 a {
   color: var(--accent-text);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+a.btn {
+  text-decoration: none;
 }
 
 :focus-visible {
