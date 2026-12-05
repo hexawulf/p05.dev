@@ -141,6 +141,8 @@ async def add_security_headers(request: Request, call_next):
             "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; "
             "connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         )
+    elif request.url.path not in ("/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"):
+        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
     return response
 
 
