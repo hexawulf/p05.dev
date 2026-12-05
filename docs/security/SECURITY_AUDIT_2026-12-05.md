@@ -49,7 +49,7 @@
 ### SEC-006 — Hardcoded operator username and home path in tracked systemd unit and script
 - **Severity:** Low
 - **Location:** `probplots-web.service:7,9,12,13`, `scripts/make-systemd.sh:13,15,18,19`
-- **Detail:** Public repository files contained hardcoded `/home/zk/projects/probplots-web` and `User=zk`.
+- **Detail:** Public repository files contained a hard-coded install path under the operator's home directory and a fixed service user.
 - **Status:** **FIXED** — Replaced with `<INSTALL_DIR>` / `<APP_USER>` placeholders in `probplots-web.service` and dynamic `APP_DIR` / `APP_USER` variables in `scripts/make-systemd.sh`.
 
 ### SEC-007 — FastAPI `/docs` Swagger UI uses default CDN assets

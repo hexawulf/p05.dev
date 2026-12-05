@@ -88,4 +88,4 @@ def test_sec005_csp_on_api_and_healthz() -> None:
 def test_sec006_no_operator_home_paths_in_service_or_scripts() -> None:
     for rel in ("probplots-web.service", "scripts/make-systemd.sh", "scripts/install.sh", "scripts/run-dev.sh"):
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
-        assert "/home/zk" not in text, f"/home/zk found in {rel}"
+        assert "/home/" not in text, f"hard-coded home directory found in {rel}"
