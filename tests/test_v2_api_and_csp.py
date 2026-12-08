@@ -152,3 +152,15 @@ def test_v2_http_endpoints_and_png_export():
             assert resp.content.startswith(PNG_SIGNATURE)
             img = Image.open(io.BytesIO(resp.content))
             assert img.width > 800 and img.height > 600
+
+
+def test_llms_txt_is_served_as_plain_text():
+    for method in ("get", "head"):
+        r = getattr(client, method)("/llms.txt")
+        assert r.status_code == 200
+        assert r.headers["content-type"] == "text/plain; charset=utf-8"
+        assert r.headers["x-content-type-options"] == "nosniff"
+    body = client.get("/llms.txt").text
+    assert body.startswith("# p05.dev\n\n> ")
+    assert "](https://p05.dev/)" in body
+    assert not re.search(r"\]\((?!https://)", body)
