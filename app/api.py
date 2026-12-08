@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api_v2 import router as api_v2_router
@@ -195,6 +195,15 @@ def healthz():
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon_redirect():
     return RedirectResponse(url="/static/favicon.svg", status_code=302)
+
+
+@app.api_route("/llms.txt", methods=["GET", "HEAD"], include_in_schema=False)
+def llms_txt():
+    """llmstxt.org summary for AI search engines and agents, served at the site root."""
+    path = STATIC_DIR / "llms.txt"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return FileResponse(path, media_type="text/plain; charset=utf-8")
 
 
 # ---- Normal endpoints ----

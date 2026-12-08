@@ -1,0 +1,20 @@
+# p05.dev
+
+> p05.dev is an interactive probability and statistics workbench: explore and compare 14 distributions, run hypothesis tests, confidence intervals and power analysis, fit distributions to your own data, and simulate the Central Limit Theorem.
+
+No login, no account and no cookies. Results can be shared as links and exported as SVG, PNG, CSV or JSON, and each calculation shows matching Python (scipy.stats), R, LaTeX and curl snippets. Built with FastAPI, SciPy and NumPy.
+
+## Docs
+- [Home](https://p05.dev/): the workbench, no login
+- [API reference](https://p05.dev/docs): interactive OpenAPI docs for the JSON API
+- [OpenAPI schema](https://p05.dev/openapi.json): machine-readable API description
+
+## Source
+- [p05.dev on GitHub](https://github.com/hexawulf/p05.dev): source code and releases
+- [README](https://github.com/hexawulf/p05.dev#readme): features, install and configuration
+- [Changelog](https://github.com/hexawulf/p05.dev/blob/main/CHANGELOG.md): release history
+- [Security policy](https://github.com/hexawulf/p05.dev/blob/main/SECURITY.md): how to report a vulnerability
+- [Security audit](https://github.com/hexawulf/p05.dev/blob/main/docs/security/SECURITY_AUDIT_2026-12-05.md): latest published audit and its fixes
+
+## Optional
+- [0xwulf.dev](https://0xwulf.dev/): the author, 0xWulf, and other projects
